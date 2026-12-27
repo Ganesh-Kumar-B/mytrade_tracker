@@ -8,10 +8,8 @@ on:
         required: false
         type: boolean
         default: false
-  schedule:
-    # Classic UTC (IST = UTC + 5:30). Off-peak minutes (:03,:13,:23,:33,:43,:53) avoid :00/:30 queue delays.
-    # Covers Mon-Tue ~08:33-16:23 IST; citadel_paper_tracker.py enforces exact 09:30 entry & 09:15-15:35 IST hours.
-    - cron: '3,13,23,33,43,53 3-10 * * 1-2'
+  # Scheduling is handled externally via cron-job.org (POST workflow_dispatch)
+  # for exact-minute Asia/Kolkata timing instead of GitHub's best-effort cron.
 
 permissions:
   contents: write
