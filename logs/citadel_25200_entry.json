@@ -1,0 +1,13 @@
+{
+  "strategy": "citadel_25200",
+  "timestamp_ist": "2026-12-27T23:17:13+05:30",
+  "spot": 25280.4,
+  "entry_charges_buffer": 128.0,
+  "legs": {
+    "ce_25250_buy": 117.5,
+    "pe_25050_buy": 30.5,
+    "pe_24700_buy": 3.7,
+    "ce_25200_sell": 146.8,
+    "pe_24900_sell": 10.8
+  }
+}
