@@ -8,6 +8,11 @@ on:
         required: false
         type: boolean
         default: false
+      force:
+        description: "Bypass IST entry-window / market-hours guard and write files"
+        required: false
+        type: boolean
+        default: false
   # Scheduling is handled externally via cron-job.org (POST workflow_dispatch)
   # for exact-minute Asia/Kolkata timing instead of GitHub's best-effort cron.
 
@@ -36,6 +41,8 @@ jobs:
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python citadel_paper_tracker.py --once --dry-run
+          elif [ "${{ inputs.force }}" = "true" ]; then
+            python citadel_paper_tracker.py --once --force
           else
             python citadel_paper_tracker.py --once
           fi
