@@ -26,9 +26,17 @@
 - **Downside stop:** Nifty spot `<= 24,980`
 - **Profit tent peak:** Nifty spot at `25,100`
 
+## Tracked Comparison Strategies (All `29 DEC 26`, lot size `65`)
+All 5 strategies are fetched in **1 single Upstox LTP call** and compared side-by-side in `summary_log.csv`:
+1. **`citadel_25400`** *(original, writes `entry_prices.json` & `citadel_paper_log.csv`)* — centered at `25,400`, ₹128 charges buffer
+2. **`citadel_25300`** *(writes `logs/citadel_25300_*.{json,csv}`)* — shifted −100 pts (centered at `25,300`), ₹128 charges buffer
+3. **`citadel_25200`** *(writes `logs/citadel_25200_*.{json,csv}`)* — shifted −200 pts (centered at `25,200`), ₹128 charges buffer
+4. **`iron_condor_25300`** *(writes `logs/iron_condor_25300_*.{json,csv}`)* — `SELL 25400 CE / BUY 25500 CE` + `SELL 25200 PE / BUY 25100 PE`, ₹103 charges buffer
+5. **`bear_put_spread_25300`** *(writes `logs/bear_put_spread_25300_*.{json,csv}`)* — `BUY 25300 PE / SELL 25100 PE`, ₹52 charges buffer
+
 ## Conventions & Files
 - **Timezone:** Always use `Asia/Kolkata` (IST).
 - **Secrets:** Read `UPSTOX_ACCESS_TOKEN` strictly from the environment variable (never hardcode or commit tokens).
-- **Tracker script:** `citadel_paper_tracker.py` (`--find-keys` to resolve exact Upstox `instrument_key` values, `--once` for single-shot GitHub Actions runs).
-- **Persisted state:** `entry_prices.json` (first snapshot prices, created once) and `citadel_paper_log.csv` (append-only snapshot log).
-- **Automation:** `.github/workflows/citadel.yml` runs every 10 minutes from 9:00 AM–3:50 PM IST on Mon–Tue (`cron: '*/10 9-15 * * 1-2'`, `timezone: 'Asia/Kolkata'`).
+- **Tracker script:** `citadel_paper_tracker.py` (`--find-keys`, `--once`, `--force`, `--dry-run`).
+- **Persisted state:** `entry_prices.json` & `citadel_paper_log.csv` (`citadel_25400`), `logs/<strategy>_entry.json` & `logs/<strategy>_log.csv` (other 4 strategies), and `summary_log.csv` (side-by-side comparison).
+- **Automation:** External `cron-job.org` (`*/10 9-15 * * 1-2`, `Asia/Kolkata`) triggers `.github/workflows/citadel.yml` via `workflow_dispatch` (`{"ref":"main"}`).
