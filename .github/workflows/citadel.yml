@@ -1,0 +1,48 @@
+name: Citadel Paper Tracker
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 9-15 * * 1-2'
+      timezone: 'Asia/Kolkata'
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Fetch and log snapshot
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: python citadel_paper_tracker.py --once
+
+      - name: Commit and push log files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f citadel_paper_log.csv ]; then
+            git add citadel_paper_log.csv
+          fi
+          if [ -f entry_prices.json ]; then
+            git add entry_prices.json
+          fi
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Log Citadel snapshot [skip ci]"
+            git push
+          fi
