@@ -9,11 +9,11 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '*/10 9-15 * * 1-2'
-      timezone: 'Asia/Kolkata'
-    # One-time full write test tonight (Sun Dec 27, 2026 at 8:30 PM IST)
-    - cron: '30 20 27 12 *'
-      timezone: 'Asia/Kolkata'
+    # Classic UTC (IST = UTC + 5:30). Off-peak minutes (:03,:13,:23,:33,:43,:53) avoid :00/:30 queue delays.
+    # Covers Mon-Tue ~08:33-16:23 IST; citadel_paper_tracker.py enforces exact 09:30 entry & 09:15-15:35 IST hours.
+    - cron: '3,13,23,33,43,53 3-10 * * 1-2'
+    # One-time UTC schedule test tonight: 15:23 UTC = 20:53 IST (8:53 PM IST) on Sun Dec 27, 2026 (dry-run, no files written)
+    - cron: '23 15 27 12 *'
 
 permissions:
   contents: write
@@ -38,10 +38,8 @@ jobs:
         env:
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "${{ inputs.dry_run }}" = "true" ] || [ "${{ github.event.schedule }}" = "23 15 27 12 *" ]; then
             python citadel_paper_tracker.py --once --dry-run
-          elif [ "${{ github.event.schedule }}" = "30 20 27 12 *" ]; then
-            python citadel_paper_tracker.py --once --force
           else
             python citadel_paper_tracker.py --once
           fi
