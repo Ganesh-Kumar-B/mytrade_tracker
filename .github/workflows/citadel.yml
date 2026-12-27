@@ -57,6 +57,12 @@ jobs:
           if [ -f entry_prices.json ]; then
             git add entry_prices.json
           fi
+          if [ -f summary_log.csv ]; then
+            git add summary_log.csv
+          fi
+          if [ -d logs ]; then
+            git add logs
+          fi
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
