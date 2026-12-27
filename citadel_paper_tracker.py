@@ -282,20 +282,30 @@ def get_skip_reason(now: datetime) -> str | None:
     return None
 
 
-def run_snapshot(access_token: str, force: bool = False) -> None:
+def run_snapshot(access_token: str, force: bool = False, dry_run: bool = False) -> None:
     """Fetch quotes, calculate P&L, save entry baseline if needed, and log CSV row."""
     validate_instrument_keys()
 
     now = datetime.now(IST)
     timestamp_ist = now.isoformat(timespec="seconds")
 
-    if not force:
+    if not force and not dry_run:
         skip_reason = get_skip_reason(now)
         if skip_reason:
             print(f"[{timestamp_ist}] SKIPPED: {skip_reason}")
             return
 
     spot, leg_ltps = fetch_ltps(access_token)
+
+    if dry_run:
+        print(f"[{timestamp_ist}] DRY RUN OK | Spot={spot:.2f}")
+        for leg in LEGS:
+            print(
+                f"  {leg['id']:<14} | {leg['label']:<32} | LTP={leg_ltps[leg['id']]:.2f}"
+            )
+        print("No files written (entry_prices.json / citadel_paper_log.csv untouched).")
+        return
+
     entry_prices, is_entry = load_or_create_entry_prices(timestamp_ist, spot, leg_ltps)
 
     gross_pnl = sum(
@@ -335,6 +345,11 @@ def parse_args() -> argparse.Namespace:
         help="Bypass the IST entry-window / market-hours guard (for manual tests).",
     )
     parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Fetch and print LTPs without writing entry_prices.json or citadel_paper_log.csv.",
+    )
+    parser.add_argument(
         "--find-keys",
         action="store_true",
         help="Download Upstox NSE instrument master and print instrument_key values.",
@@ -357,8 +372,8 @@ def main() -> None:
 
     access_token = os.environ["UPSTOX_ACCESS_TOKEN"]
 
-    if args.once:
-        run_snapshot(access_token, force=args.force)
+    if args.once or args.dry_run:
+        run_snapshot(access_token, force=args.force, dry_run=args.dry_run)
         return
 
     print(f"Starting continuous tracking every {args.interval}s (Ctrl+C to stop)...")
