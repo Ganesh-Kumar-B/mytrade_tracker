@@ -2,6 +2,12 @@ name: Citadel Paper Tracker
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test Upstox API & print LTPs without saving files"
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: '*/10 9-15 * * 1-2'
       timezone: 'Asia/Kolkata'
@@ -28,7 +34,12 @@ jobs:
       - name: Fetch and log snapshot
         env:
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
-        run: python citadel_paper_tracker.py --once
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python citadel_paper_tracker.py --once --dry-run
+          else
+            python citadel_paper_tracker.py --once
+          fi
 
       - name: Commit and push log files
         run: |
