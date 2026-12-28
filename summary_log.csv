@@ -1,0 +1,2 @@
+timestamp_ist,spot,citadel_25400_gross,citadel_25400_net,citadel_25400_note,citadel_25300_gross,citadel_25300_net,citadel_25300_note,citadel_25200_gross,citadel_25200_net,citadel_25200_note,iron_condor_25300_gross,iron_condor_25300_net,iron_condor_25300_note,bear_put_spread_25300_gross,bear_put_spread_25300_net,bear_put_spread_25300_note,best_strategy
+2026-12-28T09:30:40+05:30,25186.20,0.00,-128.00,ENTRY,0.00,-128.00,ENTRY,0.00,-128.00,ENTRY,0.00,-103.00,ENTRY,0.00,-52.00,ENTRY,bear_put_spread_25300 (-52.00)

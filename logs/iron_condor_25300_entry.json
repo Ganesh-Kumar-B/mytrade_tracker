@@ -1,0 +1,12 @@
+{
+  "strategy": "iron_condor_25300",
+  "timestamp_ist": "2026-12-28T09:30:40+05:30",
+  "spot": 25186.2,
+  "entry_charges_buffer": 103.0,
+  "legs": {
+    "ce_25400_sell": 31.4,
+    "ce_25500_buy": 15.3,
+    "pe_25200_sell": 73.5,
+    "pe_25100_buy": 40.0
+  }
+}
