@@ -11,6 +11,15 @@ Standalone paper-trade setup created on **Mon Dec 28, 2026 (IST)** to track **�
 
 Side-by-side comparison is logged to `2026-12-28/summary_log.csv`.
 
+## Double Calendar Paper Trades (`lot size 65`, `₹103` 4-leg entry charges buffer each)
+
+Tracked by `2026-12-28/double_calendar_tracker.py` (uses `2026-12-28/double_calendar_keys.json`, logs to `2026-12-28/double_calendar_summary_log.csv`):
+
+| Strategy | Legs | Tent Range | Logs |
+| :--- | :--- | :---: | :--- |
+| **`double_calendar_dec29_jan05`** *(Option A)* | `SELL 25200 PE` / `SELL 25500 CE` (`29 DEC 26`) + `BUY 25200 PE` / `BUY 25500 CE` (`05 JAN 27`) | `25,200 – 25,500` | `logs/double_calendar_dec29_jan05_{entry.json,log.csv}` |
+| **`double_calendar_jan05_jan12`** *(Option B)* | `SELL 25200 PE` / `SELL 25500 CE` (`05 JAN 27`) + `BUY 25200 PE` / `BUY 25500 CE` (`12 JAN 27`) | `25,200 – 25,500` | `logs/double_calendar_jan05_jan12_{entry.json,log.csv}` |
+
 ## Quick Usage
 
 ```bash
