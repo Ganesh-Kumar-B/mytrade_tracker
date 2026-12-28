@@ -1,3 +1,4 @@
 timestamp_ist,spot,citadel_25400_gross,citadel_25400_net,citadel_25400_note,citadel_25300_gross,citadel_25300_net,citadel_25300_note,citadel_25200_gross,citadel_25200_net,citadel_25200_note,iron_condor_25300_gross,iron_condor_25300_net,iron_condor_25300_note,bear_put_spread_25300_gross,bear_put_spread_25300_net,bear_put_spread_25300_note,best_strategy
 2026-12-28T09:30:40+05:30,25186.20,0.00,-128.00,ENTRY,0.00,-128.00,ENTRY,0.00,-128.00,ENTRY,0.00,-103.00,ENTRY,0.00,-52.00,ENTRY,bear_put_spread_25300 (-52.00)
 2026-12-28T09:40:30+05:30,25178.00,107.25,-20.75,OK,188.50,60.50,OK,113.75,-14.25,OK,178.75,75.75,OK,276.25,224.25,OK,bear_put_spread_25300 (+224.25)
+2026-12-28T09:50:29+05:30,25214.60,-243.75,-371.75,OK,-299.00,-427.00,OK,-315.25,-443.25,OK,351.00,248.00,IN RANGE,-692.25,-744.25,OK,iron_condor_25300 (+248.00)
