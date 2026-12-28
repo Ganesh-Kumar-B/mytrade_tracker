@@ -1,0 +1,31 @@
+{
+  "expiry": "2027-01-05",
+  "keys": {
+    "25050_PE": "NSE_FO|43994",
+    "25100_PE": "NSE_FO|43999",
+    "25650_CE": "NSE_FO|44117",
+    "25600_CE": "NSE_FO|44109"
+  },
+  "contracts": {
+    "25050_PE": {
+      "instrument_key": "NSE_FO|43994",
+      "trading_symbol": "NIFTY 25050 PE 05 JAN 27",
+      "lot_size": 65
+    },
+    "25100_PE": {
+      "instrument_key": "NSE_FO|43999",
+      "trading_symbol": "NIFTY 25100 PE 05 JAN 27",
+      "lot_size": 65
+    },
+    "25650_CE": {
+      "instrument_key": "NSE_FO|44117",
+      "trading_symbol": "NIFTY 25650 CE 05 JAN 27",
+      "lot_size": 65
+    },
+    "25600_CE": {
+      "instrument_key": "NSE_FO|44109",
+      "trading_symbol": "NIFTY 25600 CE 05 JAN 27",
+      "lot_size": 65
+    }
+  }
+}
