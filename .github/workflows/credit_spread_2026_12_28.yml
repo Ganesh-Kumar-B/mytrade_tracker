@@ -1,0 +1,64 @@
+name: Credit Spread Tracker (2026-12-28)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test Upstox API & print LTPs without saving files"
+        required: false
+        type: boolean
+        default: false
+      force:
+        description: "Bypass IST market-hours guard and write files"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Resolve instrument keys (if missing)
+        run: |
+          if [ ! -f 2026-12-28/instrument_keys.json ]; then
+            python 2026-12-28/credit_spread_tracker.py --find-keys
+          fi
+
+      - name: Fetch and log snapshot
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python 2026-12-28/credit_spread_tracker.py --once --dry-run
+          elif [ "${{ inputs.force }}" = "true" ]; then
+            python 2026-12-28/credit_spread_tracker.py --once --force
+          else
+            python 2026-12-28/credit_spread_tracker.py --once
+          fi
+
+      - name: Commit and push 2026-12-28 logs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 2026-12-28
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Log 2026-12-28 credit spread snapshot [skip ci]"
+            git push
+          fi
