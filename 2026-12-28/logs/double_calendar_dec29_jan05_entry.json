@@ -1,0 +1,14 @@
+{
+  "strategy": "double_calendar_dec29_jan05",
+  "front_expiry": "2026-12-29",
+  "back_expiry": "2027-01-05",
+  "timestamp_ist": "2026-12-29T09:20:29+05:30",
+  "spot": 25330.65,
+  "entry_charges_buffer": 103.0,
+  "legs": {
+    "pe_25200_short": 15.55,
+    "pe_25200_long": 93.1,
+    "ce_25500_short": 10.4,
+    "ce_25500_long": 117.35
+  }
+}

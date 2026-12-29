@@ -1,0 +1,11 @@
+{
+  "strategy": "bear_call_spread_25600",
+  "expiry": "2027-01-05",
+  "timestamp_ist": "2026-12-29T09:20:29+05:30",
+  "spot": 25327.65,
+  "entry_charges_buffer": 52.0,
+  "legs": {
+    "ce_25650_buy": 65.25,
+    "ce_25600_sell": 80.6
+  }
+}

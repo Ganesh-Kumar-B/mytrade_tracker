@@ -1,0 +1,11 @@
+{
+  "strategy": "bull_put_spread_25100",
+  "expiry": "2027-01-05",
+  "timestamp_ist": "2026-12-29T09:20:29+05:30",
+  "spot": 25327.65,
+  "entry_charges_buffer": 52.0,
+  "legs": {
+    "pe_25050_buy": 55.25,
+    "pe_25100_sell": 65.55
+  }
+}

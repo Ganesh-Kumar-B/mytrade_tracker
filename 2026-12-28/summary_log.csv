@@ -1,0 +1,2 @@
+timestamp_ist,spot,expiry,bull_put_spread_25100_gross,bull_put_spread_25100_net,bull_put_spread_25100_note,bear_call_spread_25600_gross,bear_call_spread_25600_net,bear_call_spread_25600_note,best_strategy
+2026-12-29T09:20:29+05:30,25327.65,2027-01-05,0.00,-52.00,ENTRY | SAFE,0.00,-52.00,ENTRY | SAFE,bull_put_spread_25100 (-52.00)
