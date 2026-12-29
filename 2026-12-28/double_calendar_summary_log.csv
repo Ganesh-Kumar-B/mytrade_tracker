@@ -1,3 +1,4 @@
 timestamp_ist,spot,double_calendar_dec29_jan05_gross,double_calendar_dec29_jan05_net,double_calendar_dec29_jan05_note,double_calendar_jan05_jan12_gross,double_calendar_jan05_jan12_net,double_calendar_jan05_jan12_note,best_strategy
 2026-12-29T09:20:29+05:30,25330.65,0.00,-103.00,ENTRY | IN TENT,0.00,-103.00,ENTRY | IN TENT,double_calendar_dec29_jan05 (-103.00)
 2026-12-29T09:30:39+05:30,25358.25,-136.50,-239.50,IN TENT,256.75,153.75,IN TENT,double_calendar_jan05_jan12 (+153.75)
+2026-12-29T09:40:26+05:30,25384.55,-61.75,-164.75,IN TENT,162.50,59.50,IN TENT,double_calendar_jan05_jan12 (+59.50)
