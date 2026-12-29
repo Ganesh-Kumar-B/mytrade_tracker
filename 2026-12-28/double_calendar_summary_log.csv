@@ -29,3 +29,4 @@ timestamp_ist,spot,double_calendar_dec29_jan05_gross,double_calendar_dec29_jan05
 2026-12-29T13:50:31+05:30,25202.15,-61.75,-164.75,IN TENT,-653.25,-756.25,IN TENT,double_calendar_dec29_jan05 (-164.75)
 2026-12-29T14:00:56+05:30,25225.70,48.75,-54.25,IN TENT,-731.25,-834.25,IN TENT,double_calendar_dec29_jan05 (-54.25)
 2026-12-29T14:10:27+05:30,25210.55,78.00,-25.00,IN TENT,-763.75,-866.75,IN TENT,double_calendar_dec29_jan05 (-25.00)
+2026-12-29T14:20:31+05:30,25173.10,-643.50,-746.50,ALERT: BELOW TENT (< 25200),-1023.75,-1126.75,ALERT: BELOW TENT (< 25200),double_calendar_dec29_jan05 (-746.50)
