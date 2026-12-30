@@ -79,3 +79,12 @@ Source: Yahoo Finance `^INDIAVIX` (30-day forward implied volatility).
   - **10-Year Avg (mostly Thu expiry):** `Mon +3.15%`, `Tue −0.71%`, `Wed −0.35%`, **`Thu −1.07%` (biggest crush)**, `Fri −0.33%`.
   - **Post-Sep 2025 (`n = 326`, after Nifty shifted to *Tuesday* expiry):** `Mon +2.74%` *(avg Close `14.43` — highest!)*, **`Tue −1.89%` *(avg Close `13.60` — biggest crush & lowest!)* **, `Wed −0.61%`, `Thu −0.16%`, `Fri +0.85%`.
 - **Takeaway for Strategy Selection:** When India VIX sits near `12–13` (like right now), **calendars/double calendars** historically have less IV-crush downside and more IV-spike upside than when VIX sits above `20`; conversely, credit spreads collect thinner premiums and carry spike risk. *(Historical tendencies only — not predictive guarantees.)*
+
+### VIX-Regime Strategy Playbook *(Logged `2026-12-31`, Educational Reference)*
+- **Low VIX (`~12–14`, e.g. `13.10` right now):**
+  1. **#1 Non-directional:** **Double Calendar** (`05 JAN / 12 JAN` or `30 vs 60 DTE`) — cheap long-vega hedge, less crush risk, benefits if VIX lifts back toward `15–16`; test exiting **`Mon 15:15 IST`** before Tuesday expiry crush & 0-DTE noise.
+  2. **#2 Directional:** **Debit Spread** (Bull Call / Bear Put, `30–45 DTE`) — cheaper long leg, capped loss.
+  3. **Selective:** **Balanced Iron Condor** (wider wings) — better R:R (`~1.1:1` on `25100/25600`) than 1-sided credit spreads.
+  4. **Weakest fit:** **1-sided Far-OTM Credit Spread** — thin credit vs large max loss (e.g. `100spread` `7.2:1`); wait for VIX spikes.
+- **High VIX (`18–22+`):** Re-evaluate premium-selling setups (**Iron Condors / Credit Spreads**) once elevated IV actually pays for the tail risk.
+- **Budget guardrail (`~₹25k` learning phase):** Paper-trade Nifty multi-leg spreads (`~₹33k–₹65k` exposure margin) through `05 JAN 27` & `12 JAN 27` at **₹0 risk** while tracking `Mon 15:15` vs `Tue expiry`.
