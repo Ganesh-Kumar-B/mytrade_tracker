@@ -1,0 +1,33 @@
+{
+  "expiry": "2027-01-05",
+  "expiry_ist": "2027-01-05T15:30:00+05:30",
+  "lot_size": 65,
+  "round_trip_charges": 115.0,
+  "base_iv": 0.125,
+  "strategies": {
+    "50spread": {
+      "timestamp_ist": "2026-12-30T11:30:00+05:30",
+      "spot": 25260.00,
+      "sell_strike": 25550,
+      "buy_strike": 25600,
+      "option_type": "CE",
+      "sell_ltp": 61.30,
+      "buy_ltp": 48.95,
+      "entry_credit": 12.35,
+      "charges_rt": 115.0,
+      "base_iv": 0.125
+    },
+    "100spread": {
+      "timestamp_ist": "2026-12-30T11:58:00+05:30",
+      "spot": 25260.00,
+      "sell_strike": 25650,
+      "buy_strike": 25750,
+      "option_type": "CE",
+      "sell_ltp": 36.75,
+      "buy_ltp": 22.80,
+      "entry_credit": 13.95,
+      "charges_rt": 115.0,
+      "base_iv": 0.125
+    }
+  }
+}

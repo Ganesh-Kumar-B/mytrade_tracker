@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Black-76 Validation — NIFTY 05 JAN 27 Bear Call Spreads</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #161f31;
+      --border: #1f2a3d;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --violet: #a78bfa;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 4px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .subtitle { color: var(--muted); font-size: 0.85rem; }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--sky-bg);
+      color: var(--sky);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .pill-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .meta-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .pos { color: var(--emerald); }
+    .neg { color: var(--rose); }
+    .warn { color: var(--amber); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .panel-title { font-size: 1rem; font-weight: 650; }
+    .panel-note { font-size: 0.8rem; color: var(--muted); }
+
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    .chart-wrap-sm {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-2);
+    }
+
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .error-banner {
+      display: none;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 0.88rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    a { color: var(--sky); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-row">
+          <h1>Black-76 Validation Tracker</h1>
+          <span class="pill">NIFTY 05 JAN 27</span>
+          <span class="pill pill-amber">Base IV = 12.5% · r = 0</span>
+        </div>
+        <div class="subtitle">
+          Live Actual vs. Black-76 Predicted Net P&amp;L — <code>50spread</code> (25550/25600 CE) &amp; <code>100spread</code> (25650/25750 CE) · Lot 65 · ₹115 RT charges
+        </div>
+      </div>
+      <div class="meta-right tabular">
+        <div id="latest-spot">Spot: —</div>
+        <div id="latest-meta">Snapshots: — · T: —</div>
+        <div><a href="../index.html">← Root Dashboard</a></div>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner"></div>
+
+    <section class="cards tabular">
+      <div class="card">
+        <div class="card-label">50spread · Latest Actual P&amp;L</div>
+        <div class="card-value" id="s50-actual">—</div>
+        <div class="card-sub" id="s50-pred">Predicted: —</div>
+      </div>
+      <div class="card">
+        <div class="card-label">50spread · Mean Absolute Error</div>
+        <div class="card-value" id="s50-mae-inr">—</div>
+        <div class="card-sub" id="s50-mae-pts">— pts · Latest Err: —</div>
+      </div>
+      <div class="card">
+        <div class="card-label">100spread · Latest Actual P&amp;L</div>
+        <div class="card-value" id="s100-actual">—</div>
+        <div class="card-sub" id="s100-pred">Predicted: —</div>
+      </div>
+      <div class="card">
+        <div class="card-label">100spread · Mean Absolute Error</div>
+        <div class="card-value" id="s100-mae-inr">—</div>
+        <div class="card-sub" id="s100-mae-pts">— pts · Latest Err: —</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Actual vs. Predicted Net P&amp;L (₹)</div>
+          <div class="panel-note">Solid = Actual Market LTP · Dashed = Black-76 (12.5% IV, r = 0)</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="pnlChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Prediction Error (₹) — Actual Minus Predicted</div>
+          <div class="panel-note">Positive = market cheaper than model (better P&amp;L) · Negative = market pricier than model</div>
+        </div>
+        <div class="chart-wrap-sm">
+          <canvas id="errChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Snapshot Log (<code>summary_log.csv</code>)</div>
+        <div class="panel-note">Newest rows first · IST timestamps</div>
+      </div>
+      <div class="table-wrap">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th>Timestamp (IST)</th>
+              <th>Spot</th>
+              <th>T (days)</th>
+              <th>50s Act / Pred (pts)</th>
+              <th>50s Act / Pred (₹)</th>
+              <th>50s Err (₹)</th>
+              <th>100s Act / Pred (pts)</th>
+              <th>100s Act / Pred (₹)</th>
+              <th>100s Err (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Paper trading &amp; model validation only — no live orders. Reads <code>./summary_log.csv</code> directly (serve over HTTP or GitHub Pages).
+    </footer>
+  </div>
+
+  <script>
+    const fmtINR = (val) => {
+      const sign = val >= 0 ? "+" : "−";
+      return `${sign}₹${Math.abs(val).toFixed(2)}`;
+    };
+
+    const fmtINRPlain = (val) => `₹${Math.abs(val).toFixed(2)}`;
+
+    const fmtSigned = (val, decimals = 2) => `${val >= 0 ? "+" : ""}${val.toFixed(decimals)}`;
+
+    const fmtLabel = (iso) => {
+      // "2026-12-30T11:30:00+05:30" -> "Dec 30 11:30"
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return iso;
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return `${months[Number(m[2]) - 1]} ${Number(m[3])} ${m[4]}:${m[5]}`;
+    };
+
+    const colorClass = (val) => (val >= 0 ? "pos" : "neg");
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map((h) => h.trim());
+      return lines.slice(1).map((line) => {
+        const cols = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => {
+          const raw = (cols[i] ?? "").trim();
+          obj[h] = h === "timestamp_ist" ? raw : parseFloat(raw);
+        });
+        return obj;
+      });
+    }
+
+    function avgAbs(rows, key) {
+      const vals = rows.map((r) => Math.abs(r[key])).filter((v) => Number.isFinite(v));
+      if (!vals.length) return 0;
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+
+    function renderError(msg) {
+      const el = document.getElementById("error-banner");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    async function init() {
+      let rows;
+      try {
+        const res = await fetch(`./summary_log.csv?_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status} loading summary_log.csv`);
+        rows = parseCSV(await res.text());
+      } catch (err) {
+        renderError(`Could not load summary_log.csv (${err.message}). If opening locally, run: python3 -m http.server`);
+        return;
+      }
+
+      if (!rows.length) {
+        renderError("summary_log.csv has no snapshot rows yet.");
+        return;
+      }
+
+      const last = rows[rows.length - 1];
+      const labels = rows.map((r) => fmtLabel(r.timestamp_ist));
+
+      // Header meta
+      document.getElementById("latest-spot").textContent = `Spot: ${last.spot.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("latest-meta").textContent = `Snapshots: ${rows.length} · T: ${last.T_days.toFixed(2)} days`;
+
+      // Summary cards
+      const s50MaeInr = avgAbs(rows, "50spread_error_inr");
+      const s50MaePts = avgAbs(rows, "50spread_error_pts");
+      const s100MaeInr = avgAbs(rows, "100spread_error_inr");
+      const s100MaePts = avgAbs(rows, "100spread_error_pts");
+
+      const setCard = (prefix, actual, pred, maeInr, maePts, latestErrInr) => {
+        const actEl = document.getElementById(`${prefix}-actual`);
+        actEl.textContent = fmtINR(actual);
+        actEl.className = `card-value ${colorClass(actual)}`;
+        document.getElementById(`${prefix}-pred`).textContent = `Predicted: ${fmtINR(pred)}`;
+        document.getElementById(`${prefix}-mae-inr`).textContent = fmtINRPlain(maeInr);
+        document.getElementById(`${prefix}-mae-pts`).textContent = `${maePts.toFixed(2)} pts · Latest Err: ${fmtINR(latestErrInr)}`;
+      };
+
+      setCard(
+        "s50",
+        last["50spread_actual_net_pnl"],
+        last["50spread_pred_net_pnl"],
+        s50MaeInr,
+        s50MaePts,
+        last["50spread_error_inr"]
+      );
+      setCard(
+        "s100",
+        last["100spread_actual_net_pnl"],
+        last["100spread_pred_net_pnl"],
+        s100MaeInr,
+        s100MaePts,
+        last["100spread_error_inr"]
+      );
+
+      // Chart defaults
+      Chart.defaults.color = "#94a3b8";
+      Chart.defaults.borderColor = "#1f2a3d";
+      Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      // Chart 1: Actual vs Predicted Net P&L
+      new Chart(document.getElementById("pnlChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "50spread Actual (₹)",
+              data: rows.map((r) => r["50spread_actual_net_pnl"]),
+              borderColor: "#10b981",
+              backgroundColor: "rgba(16, 185, 129, 0.12)",
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 3.5,
+            },
+            {
+              label: "50spread Black-76 Pred (₹)",
+              data: rows.map((r) => r["50spread_pred_net_pnl"]),
+              borderColor: "#6ee7b7",
+              borderDash: [6, 4],
+              borderWidth: 2,
+              tension: 0.2,
+              pointRadius: 2.5,
+            },
+            {
+              label: "100spread Actual (₹)",
+              data: rows.map((r) => r["100spread_actual_net_pnl"]),
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56, 189, 248, 0.12)",
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 3.5,
+            },
+            {
+              label: "100spread Black-76 Pred (₹)",
+              data: rows.map((r) => r["100spread_pred_net_pnl"]),
+              borderColor: "#a78bfa",
+              borderDash: [6, 4],
+              borderWidth: 2,
+              tension: 0.2,
+              pointRadius: 2.5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 14, padding: 14 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtINR(ctx.parsed.y)}`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              ticks: { callback: (v) => `₹${v}` },
+              grid: { color: "rgba(31, 42, 61, 0.7)" },
+            },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+
+      // Chart 2: Prediction Error (INR)
+      new Chart(document.getElementById("errChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "50spread Error (₹)",
+              data: rows.map((r) => r["50spread_error_inr"]),
+              backgroundColor: "rgba(16, 185, 129, 0.65)",
+              borderColor: "#10b981",
+              borderWidth: 1,
+              borderRadius: 4,
+            },
+            {
+              label: "100spread Error (₹)",
+              data: rows.map((r) => r["100spread_error_inr"]),
+              backgroundColor: "rgba(56, 189, 248, 0.65)",
+              borderColor: "#38bdf8",
+              borderWidth: 1,
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 14, padding: 14 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtINR(ctx.parsed.y)}`,
+              },
+            },
+          },
+          scales: {
+            y: {
+              ticks: { callback: (v) => `₹${v}` },
+              grid: { color: "rgba(31, 42, 61, 0.7)" },
+            },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+
+      // Table (newest first)
+      const tbody = document.getElementById("log-tbody");
+      tbody.innerHTML = [...rows].reverse().map((r) => `
+        <tr>
+          <td>${fmtLabel(r.timestamp_ist)}</td>
+          <td>${r.spot.toFixed(2)}</td>
+          <td>${r.T_days.toFixed(3)}</td>
+          <td>${r["50spread_actual_pts"].toFixed(2)} / ${r["50spread_pred_pts"].toFixed(2)}</td>
+          <td><span class="${colorClass(r["50spread_actual_net_pnl"])}">${fmtINR(r["50spread_actual_net_pnl"])}</span> / ${fmtINR(r["50spread_pred_net_pnl"])}</td>
+          <td class="${colorClass(r["50spread_error_inr"])}">${fmtSigned(r["50spread_error_inr"])}</td>
+          <td>${r["100spread_actual_pts"].toFixed(2)} / ${r["100spread_pred_pts"].toFixed(2)}</td>
+          <td><span class="${colorClass(r["100spread_actual_net_pnl"])}">${fmtINR(r["100spread_actual_net_pnl"])}</span> / ${fmtINR(r["100spread_pred_net_pnl"])}</td>
+          <td class="${colorClass(r["100spread_error_inr"])}">${fmtSigned(r["100spread_error_inr"])}</td>
+        </tr>
+      `).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
