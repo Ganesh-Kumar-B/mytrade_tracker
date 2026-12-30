@@ -181,9 +181,17 @@ def load_config() -> dict[str, Any]:
     return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
 
 
-def fetch_ltps(access_token: str, config: dict[str, Any]) -> tuple[float, dict[str, float]]:
-    """Fetch spot + all double calendar contracts in ONE Upstox LTP call."""
-    token_to_cid = {config["keys"][cid]: cid for cid in config["keys"]}
+def fetch_ltps(
+    access_token: str,
+    config: dict[str, Any],
+    only_cids: set[str] | None = None,
+) -> tuple[float, dict[str, float]]:
+    """Fetch spot + active double calendar contracts in ONE Upstox LTP call."""
+    token_to_cid = {
+        config["keys"][cid]: cid
+        for cid in config["keys"]
+        if only_cids is None or cid in only_cids
+    }
     all_keys = [SPOT_KEY, *token_to_cid.keys()]
 
     headers = {
@@ -277,8 +285,18 @@ def run_snapshot(access_token: str, force: bool = False, dry_run: bool = False) 
             print(f"[{timestamp_ist}] SKIPPED: Outside market hours (09:15-15:35 IST)")
             return
 
-    spot, contract_ltps = fetch_ltps(access_token, config)
     today_iso = now.strftime("%Y-%m-%d")
+    active_cids = {
+        _leg_key_id(leg["expiry"], leg["strike"], leg["option_type"])
+        for s in STRATEGIES
+        if today_iso <= s["front_expiry"]
+        for leg in s["legs"]
+    }
+    if not active_cids and not force:
+        print(f"[{timestamp_ist}] SKIPPED: All double calendar strategies have expired.")
+        return
+
+    spot, contract_ltps = fetch_ltps(access_token, config, only_cids=active_cids or None)
 
     if dry_run:
         print(f"[{timestamp_ist}] DRY RUN OK | Spot={spot:.2f}")
