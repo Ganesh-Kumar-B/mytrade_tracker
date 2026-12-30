@@ -408,6 +408,104 @@
 
       <div class="panel">
         <div class="panel-header">
+          <div class="panel-title">Interactive Bear Call Credit Spread Payoff (Spot vs. Net P&amp;L ₹)</div>
+          <div class="panel-note">Client-side Black-76 (r = 0) · Base IV 12.5% · Expiry 05 JAN 27 · ₹115 RT charges · Live spot marker + actual dots</div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <span>Visible Spreads</span>
+              <span class="ctrl-val">Capped Risk</span>
+            </div>
+            <div class="check-group">
+              <label class="chk-pill">
+                <input type="checkbox" id="chk-sp-50" checked />
+                <span class="swatch" style="background:#10b981;"></span>
+                50spread (25550/25600 CE)
+              </label>
+              <label class="chk-pill">
+                <input type="checkbox" id="chk-sp-100" checked />
+                <span class="swatch" style="background:#38bdf8;"></span>
+                100spread (25650/25750 CE)
+              </label>
+            </div>
+            <div class="muted" style="font-size:0.72rem;">Tip: drag Timeline to Tue Expiry to see the flat profit shelf &amp; capped loss floor.</div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <span>Timeline (IST)</span>
+              <span class="ctrl-val tabular" id="sp-timeline-label">—</span>
+            </div>
+            <input type="range" id="sp-timeline-slider" min="0" max="148" step="0.1" value="0" />
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-sp-preset="entry">Entry (Dec 30)</button>
+              <button type="button" class="preset-btn" data-sp-preset="latest">Latest</button>
+              <button type="button" class="preset-btn" data-sp-preset="fri">Fri Jan 1</button>
+              <button type="button" class="preset-btn" data-sp-preset="mon">Mon 3:15 PM</button>
+              <button type="button" class="preset-btn" data-sp-preset="exp">Tue Expiry</button>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <span>IV Shift (vs 12.5% Base)</span>
+              <span class="ctrl-val tabular" id="sp-iv-label">0.0% (Eff. 12.5%)</span>
+            </div>
+            <input type="range" id="sp-iv-slider" min="-3" max="3" step="0.05" value="0" />
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-sp-iv="-1.5">−1.5% Crush</button>
+              <button type="button" class="preset-btn" data-sp-iv="0">Flat 0%</button>
+              <button type="button" class="preset-btn" data-sp-iv="1.5">+1.5% Spike</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-wrap"><canvas id="sp-payoff-chart"></canvas></div>
+
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th class="left">Spread</th>
+                <th class="left">Legs (SELL / BUY)</th>
+                <th>Entry Credit</th>
+                <th>Max Profit (Net)</th>
+                <th>Max Loss (Net)</th>
+                <th>Net Breakeven</th>
+                <th>Risk : Reward</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left"><span style="display:inline-flex;align-items:center;gap:7px;"><span class="swatch" style="background:#10b981;"></span><strong>50spread</strong></span></td>
+                <td class="left muted">SELL 25550 CE (61.30) / BUY 25600 CE (48.95)</td>
+                <td>12.35 pts (₹802.75)</td>
+                <td class="pos"><strong>+₹687.75</strong> (≤ 25,550)</td>
+                <td class="neg"><strong>−₹2,562.25</strong> (≥ 25,600)</td>
+                <td>25,560.58</td>
+                <td class="muted">3.7 : 1</td>
+              </tr>
+              <tr>
+                <td class="left"><span style="display:inline-flex;align-items:center;gap:7px;"><span class="swatch" style="background:#38bdf8;"></span><strong>100spread</strong></span></td>
+                <td class="left muted">SELL 25650 CE (36.75) / BUY 25750 CE (22.80)</td>
+                <td>13.95 pts (₹906.75)</td>
+                <td class="pos"><strong>+₹791.75</strong> (≤ 25,650)</td>
+                <td class="neg"><strong>−₹5,708.25</strong> (≥ 25,750)</td>
+                <td>25,662.18</td>
+                <td class="muted">7.2 : 1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="muted" style="font-size:0.78rem;line-height:1.55;">
+          <strong>How to read this (Bear Call Credit Spread):</strong> You collect premium upfront by <strong>selling</strong> the closer Call and spend part of it <strong>buying</strong> a further Call as a safety cap. If Nifty stays <strong>below your short strike</strong> at expiry (<code>25,550</code> or <code>25,650</code>), both Calls expire worthless and you keep the net credit. If Nifty rockets up, your bought Call stops the loss flat at the wing width minus credit. Notice the core tradeoff: <code>100spread</code> earns only <strong>₹104 more</strong> than <code>50spread</code> while giving <strong>+102 pts</strong> extra room — but risks <strong>2.2× more</strong> if Nifty rallies past <code>25,750</code>. <em>(Educational paper-trading model only.)</em>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
           <div class="panel-title">Actual vs. Predicted Net P&amp;L (₹)</div>
           <div class="panel-note">Solid = Actual Market LTP · Dashed = Black-76 (12.5% IV, r = 0) · ₹115 RT charges</div>
         </div>
@@ -595,11 +693,23 @@
       { id: "dc_250", label: "dc_250 (±250)", pe: 24850, ce: 25350, color: "#a78bfa", chkId: "chk-dc-250" },
     ];
 
+    const RT_SP = 115;
+    const BASE_IV_SP = 0.125;
+    const SP_START_MS = Date.parse("2026-12-30T11:30:00+05:30");
+    const SP_MAX_HOURS = (SHORT_EXP_MS - SP_START_MS) / 3600000; // 148h
+    const SP_SPOTS = [];
+    for (let s = 24600; s <= 26200; s += 20) SP_SPOTS.push(s);
+
+    const SP_META = [
+      { id: "50spread", label: "50spread (25550/25600 CE)", sell: 25550, buy: 25600, credit: 12.35, color: "#10b981", chkId: "chk-sp-50" },
+      { id: "100spread", label: "100spread (25650/25750 CE)", sell: 25650, buy: 25750, credit: 13.95, color: "#38bdf8", chkId: "chk-sp-100" },
+    ];
+
     const state = {
       spreadRows: [],
       dcRows: [],
       dcEntry: null,
-      charts: { spPnl: null, spErr: null, dcPayoff: null, dcTs: null },
+      charts: { spPayoff: null, spPnl: null, spErr: null, dcPayoff: null, dcTs: null },
       latestSpotAny: null,
       latestTsAny: null,
       markerSpot: null,
@@ -728,8 +838,166 @@
       },
     };
 
+    // --- Tab 1: Interactive Bear Call Spread Payoff (60fps in-place update) ---
+    let spPayoffRaf = null;
+    function scheduleSpPayoff() {
+      if (spPayoffRaf != null) return;
+      spPayoffRaf = requestAnimationFrame(() => {
+        spPayoffRaf = null;
+        renderSpPayoff();
+      });
+    }
+
+    function renderSpPayoff() {
+      const sliderHours = parseFloat(document.getElementById("sp-timeline-slider").value);
+      const ivShiftPct = parseFloat(document.getElementById("sp-iv-slider").value);
+      const evalMs = Math.min(SHORT_EXP_MS, SP_START_MS + sliderHours * 3600000);
+      const effIv = Math.max(0.02, BASE_IV_SP + ivShiftPct / 100);
+
+      const tDays = Math.max(0, SHORT_EXP_MS - evalMs) / 86400000;
+      const tYrs = tDays / 365;
+
+      document.getElementById("sp-timeline-label").textContent = `${fmtMsIST(evalMs)} (T=${tDays.toFixed(2)}d)`;
+      const shiftStr = `${ivShiftPct >= 0 ? "+" : ""}${ivShiftPct.toFixed(2).replace(/\.00$/, ".0")}%`;
+      document.getElementById("sp-iv-label").textContent = `${shiftStr} (Eff. ${(effIv * 100).toFixed(1)}%)`;
+
+      const lastRow = state.spreadRows.length ? state.spreadRows[state.spreadRows.length - 1] : null;
+      const markerSpot = lastRow ? parseNum(lastRow.spot) : 25078.65;
+      const markerLabel = lastRow ? `Live Spot ${fmtSpot(markerSpot)}` : `Spot ${fmtSpot(markerSpot)}`;
+
+      if (!state.charts.spPayoff) {
+        const datasets = [];
+        SP_META.forEach((m) => {
+          datasets.push({
+            type: "line",
+            label: `${m.label} Model`,
+            data: SP_SPOTS.map((s) => ({ x: s, y: 0 })),
+            borderColor: m.color,
+            backgroundColor: `${m.color}18`,
+            borderWidth: 2.5,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.1,
+          });
+          datasets.push({
+            type: "scatter",
+            label: `${m.id} LIVE`,
+            data: [],
+            backgroundColor: m.color,
+            borderColor: "#ffffff",
+            borderWidth: 2,
+            pointRadius: 7,
+            pointHoverRadius: 9,
+          });
+        });
+        datasets.push({
+          type: "line",
+          label: "Breakeven ₹0",
+          data: [{ x: 24600, y: 0 }, { x: 26200, y: 0 }],
+          borderColor: "rgba(148, 163, 184, 0.45)",
+          borderDash: [4, 4],
+          borderWidth: 1,
+          pointRadius: 0,
+          fill: false,
+        });
+
+        state.charts.spPayoff = new Chart(document.getElementById("sp-payoff-chart"), {
+          data: { datasets },
+          plugins: [verticalSpotPlugin],
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            events: ["mousemove", "mouseout", "click", "touchstart", "touchmove"],
+            interaction: { mode: "nearest", axis: "x", intersect: false },
+            plugins: {
+              verticalSpotMarker: { spot: markerSpot, label: markerLabel },
+              legend: {
+                position: "top",
+                labels: {
+                  boxWidth: 12,
+                  padding: 12,
+                  filter: (item) => item.text !== "Breakeven ₹0" && !item.text.endsWith("LIVE"),
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  title: (items) => (items.length ? `Nifty Spot: ${fmtSpot(items[0].parsed.x)}` : ""),
+                  label: (c) => {
+                    if (c.dataset.label === "Breakeven ₹0") return null;
+                    return `${c.dataset.label}: ${fmtINR(c.parsed.y)}`;
+                  },
+                },
+              },
+            },
+            scales: {
+              x: {
+                type: "linear",
+                min: 24600,
+                max: 26200,
+                ticks: { stepSize: 200, callback: (v) => v.toLocaleString("en-IN") },
+                title: { display: true, text: "Nifty 50 Spot Price", color: "#8ea0ba" },
+                grid: { color: "rgba(30, 42, 64, 0.55)" },
+              },
+              y: {
+                suggestedMin: -6000,
+                suggestedMax: 1500,
+                ticks: { callback: (v) => `₹${v}` },
+                title: { display: true, text: "Net P&L (₹)", color: "#8ea0ba" },
+                grid: { color: "rgba(30, 42, 64, 0.75)" },
+              },
+            },
+          },
+        });
+      }
+
+      const chart = state.charts.spPayoff;
+      SP_META.forEach((m, idx) => {
+        const lineDs = chart.data.datasets[idx * 2];
+        const dotDs = chart.data.datasets[idx * 2 + 1];
+        const isVisible = document.getElementById(m.chkId).checked;
+        lineDs.hidden = !isVisible;
+        dotDs.hidden = !isVisible;
+
+        const pts = lineDs.data;
+        for (let i = 0; i < SP_SPOTS.length; i++) {
+          const s = SP_SPOTS[i];
+          const spreadVal = black76Price(s, m.sell, tYrs, effIv, "CE") - black76Price(s, m.buy, tYrs, effIv, "CE");
+          pts[i].y = (m.credit - spreadVal) * LOT_SIZE - RT_SP;
+        }
+
+        if (lastRow) {
+          const livePnl = parseNum(lastRow[`${m.id}_actual_net_pnl`]);
+          const liveSpot = parseNum(lastRow.spot);
+          dotDs.data = (livePnl != null && liveSpot != null) ? [{ x: liveSpot, y: livePnl }] : [];
+        } else {
+          dotDs.data = [];
+        }
+      });
+
+      chart.options.plugins.verticalSpotMarker = { spot: markerSpot, label: markerLabel };
+      chart.update("none");
+    }
+
+    function setSpTimelinePreset(preset) {
+      const slider = document.getElementById("sp-timeline-slider");
+      const lastRow = state.spreadRows.length ? state.spreadRows[state.spreadRows.length - 1] : null;
+      const targetMap = {
+        entry: SP_START_MS,
+        latest: lastRow ? Date.parse(lastRow.timestamp_ist) : SP_START_MS,
+        fri: Date.parse("2027-01-01T12:00:00+05:30"),
+        mon: Date.parse("2027-01-04T15:15:00+05:30"),
+        exp: SHORT_EXP_MS,
+      };
+      const ms = targetMap[preset] ?? SP_START_MS;
+      const hrs = Math.max(0, Math.min(SP_MAX_HOURS, (ms - SP_START_MS) / 3600000));
+      slider.value = (Math.round(hrs * 10) / 10).toString();
+      renderSpPayoff();
+    }
+
     // --- Tab 1: Bear Call Spreads ---
     function renderSpreadsTab() {
+      renderSpPayoff();
       const rows = state.spreadRows;
       if (!rows.length) return;
       const last = rows[rows.length - 1];
@@ -1202,6 +1470,24 @@
         });
       });
 
+      document.getElementById("sp-timeline-slider").addEventListener("input", scheduleSpPayoff);
+      document.getElementById("sp-iv-slider").addEventListener("input", scheduleSpPayoff);
+
+      SP_META.forEach((m) => {
+        document.getElementById(m.chkId).addEventListener("change", renderSpPayoff);
+      });
+
+      document.querySelectorAll("[data-sp-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => setSpTimelinePreset(btn.dataset.spPreset));
+      });
+
+      document.querySelectorAll("[data-sp-iv]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("sp-iv-slider").value = btn.dataset.spIv;
+          renderSpPayoff();
+        });
+      });
+
       document.getElementById("timeline-slider").addEventListener("input", scheduleDcPayoff);
       document.getElementById("iv-slider").addEventListener("input", scheduleDcPayoff);
 
@@ -1269,6 +1555,16 @@
       }
       document.getElementById("latest-meta").textContent =
         `Spreads: ${state.spreadRows.length} rows · Calendars: ${state.dcRows.length} rows`;
+
+      // Default spread timeline slider to latest logged snapshot (so live dots align with the curve!)
+      const spSlider = document.getElementById("sp-timeline-slider");
+      spSlider.max = SP_MAX_HOURS.toFixed(1);
+      if (lastSp) {
+        const shrs = Math.max(0, Math.min(SP_MAX_HOURS, (Date.parse(lastSp.timestamp_ist) - SP_START_MS) / 3600000));
+        spSlider.value = (Math.round(shrs * 10) / 10).toString();
+      } else {
+        spSlider.value = "0";
+      }
 
       // Default timeline slider to latest logged DC timestamp if inside range, else Today/Entry
       const slider = document.getElementById("timeline-slider");
