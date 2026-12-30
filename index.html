@@ -3,42 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyTrade Tracker — NIFTY 29 DEC 26 Paper Dashboard</title>
+  <title>MyTrade Tracker — Unified Experiments Hub</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #111827;
-      --surface-2: #161f31;
-      --border: #1f2a3d;
-      --text: #e5e7eb;
-      --muted: #94a3b8;
+      --bg: #080c14;
+      --surface: #0f1623;
+      --surface-2: #151e30;
+      --surface-3: #1b273d;
+      --border: #1e2a40;
+      --border-hi: #2d4060;
+      --text: #e8edf5;
+      --muted: #8ea0ba;
+      --dim: #64748b;
       --emerald: #10b981;
       --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-bd: rgba(16, 185, 129, 0.32);
       --rose: #f43f5e;
       --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-bd: rgba(244, 63, 94, 0.32);
       --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-bd: rgba(245, 158, 11, 0.32);
       --sky: #38bdf8;
       --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-bd: rgba(56, 189, 248, 0.35);
       --violet: #a78bfa;
-      --indigo: #818cf8;
-      --radius: 12px;
+      --violet-bg: rgba(167, 139, 250, 0.12);
+      --slate-bg: rgba(148, 163, 184, 0.12);
+      --slate-bd: rgba(148, 163, 184, 0.28);
+      --radius: 14px;
+      --radius-sm: 9px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(1200px 500px at 10% -5%, rgba(56, 189, 248, 0.08), transparent 60%),
+        radial-gradient(900px 450px at 90% -10%, rgba(16, 185, 129, 0.07), transparent 55%),
+        var(--bg);
       color: var(--text);
       line-height: 1.45;
       min-height: 100vh;
-      padding: 20px 16px 48px;
+      padding: 20px 18px 56px;
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1340px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -46,70 +61,30 @@
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
+    .pos { color: var(--emerald); }
+    .neg { color: var(--rose); }
+    .sky { color: var(--sky); }
+    .warn { color: var(--amber); }
+    .muted { color: var(--muted); }
 
+    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      padding-bottom: 16px;
+      gap: 16px;
+      padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .brand { display: flex; flex-direction: column; gap: 5px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .pill {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .pill-paper {
-      color: var(--sky);
-      background: var(--sky-bg);
-      border-color: rgba(56, 189, 248, 0.3);
-    }
-
-    .pill-leader {
-      color: var(--emerald);
-      background: var(--emerald-bg);
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    .pill-watch {
-      color: var(--amber);
-      background: var(--amber-bg);
-      border-color: rgba(245, 158, 11, 0.35);
-    }
-
-    .pill-alert {
-      color: var(--rose);
-      background: var(--rose-bg);
-      border-color: rgba(244, 63, 94, 0.35);
+      font-size: 1.5rem;
+      font-weight: 750;
+      letter-spacing: -0.025em;
     }
 
     .subtitle {
@@ -117,142 +92,538 @@
       color: var(--muted);
     }
 
-    .header-meta {
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-live {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: var(--emerald-bd);
+    }
+
+    .badge-live .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .badge-ended {
+      background: var(--slate-bg);
+      color: #cbd5e1;
+      border-color: var(--slate-bd);
+    }
+
+    .badge-sky {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky-bd);
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-bd);
+    }
+
+    .badge-violet {
+      background: var(--violet-bg);
+      color: var(--violet);
+      border-color: rgba(167, 139, 250, 0.32);
+    }
+
+    .badge-rose {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border-color: var(--rose-bd);
+    }
+
+    .header-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .spot-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 14px;
+    .spot-chip {
       display: flex;
       align-items: baseline;
-      gap: 10px;
-    }
-
-    .spot-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .spot-val { font-size: 1.15rem; font-weight: 700; }
-    .spot-chg { font-size: 0.8rem; font-weight: 600; }
-
-    button {
-      background: var(--surface-2);
-      color: var(--text);
+      gap: 8px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 7px 12px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
 
-    button:hover { background: #1e293b; border-color: #334155; }
-    button.active { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.45); color: var(--sky); }
+    .spot-chip .lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .spot-chip .val {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
 
     .toggle-label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
       cursor: pointer;
       user-select: none;
     }
 
-    .banner-error {
-      display: none;
-      background: var(--rose-bg);
-      border: 1px solid rgba(244, 63, 94, 0.4);
-      color: #fecdd3;
-      padding: 12px 16px;
-      border-radius: var(--radius);
-      font-size: 0.85rem;
+    button, .btn-link {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hi);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .cards-grid {
+    button:hover, .btn-link:hover {
+      background: var(--surface-3);
+      border-color: var(--sky-bd);
+    }
+
+    .btn-primary {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky-bd);
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    /* KPI Ribbon */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 13px;
     }
 
-    .card {
+    .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 15px 17px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.15s, transform 0.15s;
+      gap: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent, var(--sky)), transparent);
+      opacity: 0.85;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 1.42rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Quick Jump Timeline + Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pill-btn {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
       cursor: pointer;
     }
 
-    .card:hover { border-color: #334155; }
-    .card.is-leader { border-color: rgba(16, 185, 129, 0.45); }
-    .card.is-selected { box-shadow: 0 0 0 1px var(--sky); border-color: var(--sky); }
+    .pill-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
 
-    .card-top {
+    .pill-btn.active {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky-bd);
+    }
+
+    .search-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--sky-bd);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Section Header */
+    .section-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: baseline;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
-    .strategy-name {
-      font-size: 0.88rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      word-break: break-word;
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
-    .swatch {
-      width: 9px;
-      height: 9px;
+    .section-note {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    /* Experiment Cards Grid */
+    .exp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .exp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      position: relative;
+    }
+
+    .exp-card:hover {
+      border-color: var(--border-hi);
+      transform: translateY(-1px);
+    }
+
+    .exp-card.selected {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .exp-card.ended-card {
+      opacity: 0.93;
+    }
+
+    .exp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .exp-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .exp-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      font-weight: 550;
+    }
+
+    .exp-title {
+      font-size: 1.08rem;
+      font-weight: 720;
+      letter-spacing: -0.015em;
+      margin-top: 2px;
+    }
+
+    .exp-thesis {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .exp-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .exp-meta-strip strong { color: var(--text); font-weight: 600; }
+
+    .spark-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      background: rgba(8, 12, 20, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .spark-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .spark-lbl {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .spark-val {
+      font-size: 1.08rem;
+      font-weight: 750;
+    }
+
+    .spark-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spark-svg {
+      width: 148px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .strat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .strat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .strat-row:hover {
+      background: var(--surface-3);
+      border-color: var(--border-hi);
+    }
+
+    .strat-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .strat-dot {
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
-    .strategy-sub {
-      font-size: 0.74rem;
+    .strat-names {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .strat-name {
+      font-size: 0.81rem;
+      font-weight: 620;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .strat-legs {
+      font-size: 0.7rem;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .pnl-val {
-      font-size: 1.45rem;
+    .strat-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .strat-pnl {
+      font-size: 0.84rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
     }
 
-    .pos { color: var(--emerald); }
-    .neg { color: var(--rose); }
-    .neu { color: var(--muted); }
+    .strat-note {
+      font-size: 0.67rem;
+      color: var(--muted);
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-    .card-stats {
+    .exp-footer {
       display: flex;
       justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--muted);
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 6px;
       border-top: 1px solid var(--border);
-      padding-top: 8px;
+      flex-wrap: wrap;
     }
 
+    .exp-footer-left { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Inspector Panel */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .panel-header {
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inspector-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .inspector-title {
+      font-size: 1.2rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .inspector-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tab-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -260,88 +631,158 @@
       gap: 10px;
     }
 
-    .panel-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-    }
-
     .tab-group {
       display: flex;
-      gap: 6px;
       flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
     }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active { background: var(--surface-3); color: var(--sky); }
 
     .chart-wrap {
       position: relative;
-      height: 320px;
+      height: 330px;
       width: 100%;
     }
 
-    .legs-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      padding: 10px 12px;
-      background: var(--surface-2);
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .legs-meta strong { color: var(--text); }
-
     .table-wrap {
       overflow-x: auto;
-      border-radius: 8px;
       border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.8rem;
-      min-width: 680px;
-    }
-
-    th, td {
-      padding: 9px 12px;
-      text-align: right;
-      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    th:first-child, td:first-child,
-    th.left, td.left { text-align: left; }
-
-    thead th {
-      background: var(--surface-2);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      position: sticky;
-      top: 0;
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
     }
 
-    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    th.left, td.left { text-align: left; }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.sortable:hover { color: var(--text); }
+
     tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    tbody tr.clickable { cursor: pointer; }
+
+    /* Details/Summary for Add Strategy Guide */
+    details.guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+    }
+
+    details.guide summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 650;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.guide summary::-webkit-details-marker { display: none; }
+
+    .guide-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    pre.code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .error-banner {
+      display: none;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-bd);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 0.85rem;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border-hi);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
 
     footer {
       text-align: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-      padding-top: 8px;
+      font-size: 0.77rem;
+      color: var(--dim);
+      padding-top: 6px;
     }
 
     footer a { color: var(--sky); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
-    @media (max-width: 640px) {
-      body { padding: 14px 10px 36px; }
+    @media (max-width: 700px) {
+      body { padding: 14px 10px 42px; }
+      .exp-grid { grid-template-columns: 1fr; }
       .chart-wrap { height: 260px; }
-      .pnl-val { font-size: 1.28rem; }
+      .search-input { min-width: 100%; }
+      .spark-svg { width: 112px; }
+      h1 { font-size: 1.28rem; }
     }
   </style>
 </head>
@@ -350,765 +791,1050 @@
     <header>
       <div class="brand">
         <div class="brand-row">
-          <h1>MyTrade Tracker</h1>
-          <span class="pill">NIFTY 29 DEC 26</span>
-          <span class="pill pill-paper">PAPER TRADING</span>
-          <a href="./2026-12-30/" class="pill" style="text-decoration:none; background: var(--sky-bg); color: var(--sky); border: 1px solid rgba(56,189,248,0.35);">Black-76 Validation →</a>
+          <h1 id="hub-title">MyTrade Tracker Hub</h1>
+          <span class="badge badge-live"><span class="dot"></span>Paper Trading</span>
+          <span class="badge badge-sky">Lot 65 · IST</span>
         </div>
-        <div class="subtitle" id="last-updated">Loading snapshots from repository...</div>
+        <div class="subtitle" id="hub-subtitle">Loading experiment registry and live CSV snapshots…</div>
       </div>
 
-      <div class="header-meta">
-        <div class="spot-box">
-          <span class="spot-label">Spot</span>
-          <span class="spot-val tabular" id="spot-val">—</span>
-          <span class="spot-chg tabular" id="spot-chg"></span>
+      <div class="header-right">
+        <div class="spot-chip tabular">
+          <span class="lbl">Nifty 50</span>
+          <span class="val" id="global-spot">—</span>
+          <span class="muted" id="global-ts" style="font-size:0.72rem;"></span>
         </div>
         <label class="toggle-label">
           <input type="checkbox" id="auto-refresh" checked />
           Auto 60s
         </label>
-        <button id="refresh-btn" type="button">Refresh</button>
+        <button type="button" id="refresh-btn">Refresh</button>
+        <a class="btn-link" href="https://github.com/Ganesh-Kumar-B/mytrade_tracker" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </header>
 
-    <div class="banner-error" id="error-banner"></div>
+    <div id="error-banner" class="error-banner"></div>
 
-    <section class="cards-grid" id="cards-grid"></section>
+    <!-- Top KPI Ribbon -->
+    <section class="kpi-grid tabular" id="kpi-grid"></section>
 
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title" id="chart-title">Net P&amp;L Over Time (IST)</div>
-        <div class="tab-group">
-          <button type="button" class="chart-tab active" data-tab="pnl">Net P&amp;L Curve</button>
-          <button type="button" class="chart-tab" data-tab="spot">Nifty 50 Spot</button>
-          <button type="button" class="chart-tab" data-tab="payoff">Expiry Payoff</button>
+    <!-- Toolbar: Status + Category + Search -->
+    <section class="toolbar">
+      <div class="filter-group" id="status-filters">
+        <button type="button" class="pill-btn active" data-status="all">All</button>
+        <button type="button" class="pill-btn" data-status="active">● Active</button>
+        <button type="button" class="pill-btn" data-status="ended">✓ Ended</button>
+        <span class="divider-v"></span>
+        <span id="category-filters" style="display:inline-flex;flex-wrap:wrap;gap:6px;"></span>
+      </div>
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="Search strike, expiry, strategy…"
+        aria-label="Search experiments and strategies"
+      />
+    </section>
+
+    <!-- Experiment Cards -->
+    <section style="display:flex;flex-direction:column;gap:12px;">
+      <div class="section-head">
+        <div class="section-title">Experiments Timeline</div>
+        <div class="section-note" id="exp-count-note">Loading…</div>
+      </div>
+      <div class="exp-grid" id="exp-grid"></div>
+    </section>
+
+    <!-- Unified Single-Page Inspector -->
+    <section class="panel" id="inspector-panel">
+      <div class="inspector-head">
+        <div class="inspector-title-wrap">
+          <div class="exp-badges" id="inspector-badges"></div>
+          <div class="inspector-title" id="inspector-title">Select an experiment above</div>
+          <div class="exp-thesis" id="inspector-thesis"></div>
         </div>
+        <div class="inspector-actions" id="inspector-actions"></div>
       </div>
+
+      <div class="tab-row">
+        <div class="tab-group" id="inspector-tabs">
+          <button type="button" class="tab-btn active" data-tab="pnl">Net P&amp;L Over Time</button>
+          <button type="button" class="tab-btn" data-tab="error" id="tab-error-btn" style="display:none;">Prediction Error (₹)</button>
+          <button type="button" class="tab-btn" data-tab="spot">Nifty 50 Spot</button>
+        </div>
+        <div class="section-note tabular" id="inspector-meta"></div>
+      </div>
+
       <div class="chart-wrap">
-        <canvas id="main-chart"></canvas>
+        <canvas id="inspector-chart"></canvas>
       </div>
-    </section>
 
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title" id="legs-title">Strategy Legs — Click a card above or select below</div>
-        <div class="tab-group" id="strategy-tabs"></div>
-      </div>
-      <div class="legs-meta" id="legs-meta"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th class="left">Leg</th>
-              <th>Side</th>
-              <th>Qty</th>
-              <th>Strike</th>
-              <th>Entry LTP</th>
-              <th>Latest LTP</th>
-              <th>Leg P&amp;L (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="legs-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title" id="log-title">Snapshot Log (summary_log.csv)</div>
-        <div class="tab-group">
+      <div class="tab-row">
+        <div class="section-title" style="font-size:0.9rem;">Snapshot Log</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="section-note tabular" id="inspector-row-note"></span>
           <button type="button" id="toggle-rows-btn">Show all rows</button>
         </div>
       </div>
+
       <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th class="left">Timestamp (IST)</th>
-              <th>Spot</th>
-              <th>citadel_25200</th>
-              <th>citadel_25300</th>
-              <th>citadel_25400</th>
-              <th>iron_condor_25300</th>
-              <th>bear_put_spread_25300</th>
-              <th class="left">Leader</th>
-            </tr>
-          </thead>
-          <tbody id="log-tbody"></tbody>
+        <table class="tabular">
+          <thead id="inspector-thead"></thead>
+          <tbody id="inspector-tbody"></tbody>
         </table>
       </div>
     </section>
 
+    <!-- Cross-Experiment All Strategies Leaderboard -->
+    <section class="panel">
+      <div class="section-head">
+        <div class="section-title">All Strategies Leaderboard (Active &amp; Ended)</div>
+        <div class="section-note">Click any header to sort · Click any row to inspect above</div>
+      </div>
+      <div class="table-wrap">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th class="left sortable" data-sort="label">Strategy</th>
+              <th class="left sortable" data-sort="expTitle">Experiment</th>
+              <th class="left sortable" data-sort="status">Status</th>
+              <th class="left sortable" data-sort="expiry">Expiry</th>
+              <th class="sortable" data-sort="latestPnl">Latest Net (₹)</th>
+              <th class="sortable" data-sort="peakPnl">Peak (₹)</th>
+              <th class="sortable" data-sort="worstPnl">Worst (₹)</th>
+              <th class="sortable" data-sort="snapshots">Rows</th>
+              <th class="left">Latest Note / MAE</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- How to Add Future Daily Strategies -->
+    <details class="guide">
+      <summary>
+        <span>+ How to add a new daily strategy to this hub (10-second setup)</span>
+        <span class="muted" style="font-size:0.78rem;">Click to expand</span>
+      </summary>
+      <div class="guide-body">
+        <p>Every card, KPI, chart, and leaderboard row on this page is generated dynamically from <code>./experiments.json</code>. Whenever you add a new dated folder (e.g. <code>2027-01-01/</code>), just append one entry to <code>experiments</code> in <code>experiments.json</code> — no HTML edits required:</p>
+        <pre class="code">{
+  "id": "2027-01-01-my-strategy",
+  "title": "My New Strategy",
+  "category": "Iron Condor",
+  "type": "standard",            // or "validation" for Actual vs. Predicted
+  "status": "active",            // switch to "ended" after expiry
+  "date_added": "2027-01-01",
+  "date_label": "Jan 1 → Jan 12",
+  "expiry": "12 JAN 27",
+  "charges_note": "₹103 entry buffer",
+  "thesis": "One-line goal of this experiment.",
+  "csv": "./2027-01-01/summary_log.csv",
+  "detail_page": "./2027-01-01/", // optional — null if no separate page
+  "folder_url": "https://github.com/Ganesh-Kumar-B/mytrade_tracker/tree/main/2027-01-01",
+  "timestamp_col": "timestamp_ist",
+  "spot_col": "spot",
+  "strategies": [
+    {
+      "id": "condor_25300",
+      "label": "condor_25300",
+      "legs_short": "SELL 25100 PE / 25500 CE",
+      "status": "active",
+      "color": "#10b981",
+      "net_col": "condor_25300_net",
+      "note_col": "condor_25300_note"
+    }
+  ]
+}</pre>
+      </div>
+    </details>
+
     <footer>
-      Read-only Upstox v2 LTP snapshots · Lot size 65 · Strictly educational paper trading (no live orders) ·
-      <a href="https://github.com/Ganesh-Kumar-B/mytrade_tracker" target="_blank" rel="noopener">GitHub Repo</a>
+      Strictly paper trading &amp; model validation — no live orders, no secrets in code. Powered by <a href="./experiments.json">experiments.json</a> + GitHub Actions + Upstox API v2 (read-only).
     </footer>
   </div>
 
   <script>
-    const STRATEGIES = [
-      {
-        id: "citadel_25200",
-        label: "Citadel 25200",
-        subtitle: "5-leg Put Citadel · Primary watch",
-        primary: true,
-        color: "#f59e0b",
-        charges: 128,
-        entryFile: "logs/citadel_25200_entry.json",
-        logFile: "logs/citadel_25200_log.csv",
-        upsideStop: 25225,
-        downsideStop: 24780,
-        peak: 24900,
-        legs: [
-          { id: "ce_25250_buy", label: "25250 CE", strike: 25250, type: "CE", qty: 65 },
-          { id: "pe_25050_buy", label: "25050 PE", strike: 25050, type: "PE", qty: 65 },
-          { id: "pe_24700_buy", label: "24700 PE", strike: 24700, type: "PE", qty: 65 },
-          { id: "ce_25200_sell", label: "25200 CE", strike: 25200, type: "CE", qty: -65 },
-          { id: "pe_24900_sell", label: "24900 PE", strike: 24900, type: "PE", qty: -130 },
-        ],
-      },
-      {
-        id: "citadel_25300",
-        label: "Citadel 25300",
-        subtitle: "5-leg Put Citadel · −100 shift",
-        primary: false,
-        color: "#a78bfa",
-        charges: 128,
-        entryFile: "logs/citadel_25300_entry.json",
-        logFile: "logs/citadel_25300_log.csv",
-        upsideStop: 25325,
-        downsideStop: 24880,
-        peak: 25000,
-        legs: [
-          { id: "ce_25350_buy", label: "25350 CE", strike: 25350, type: "CE", qty: 65 },
-          { id: "pe_25150_buy", label: "25150 PE", strike: 25150, type: "PE", qty: 65 },
-          { id: "pe_24800_buy", label: "24800 PE", strike: 24800, type: "PE", qty: 65 },
-          { id: "ce_25300_sell", label: "25300 CE", strike: 25300, type: "CE", qty: -65 },
-          { id: "pe_25000_sell", label: "25000 PE", strike: 25000, type: "PE", qty: -130 },
-        ],
-      },
-      {
-        id: "citadel_25400",
-        label: "Citadel 25400",
-        subtitle: "5-leg Put Citadel · Original",
-        primary: false,
-        color: "#38bdf8",
-        charges: 128,
-        entryFile: "entry_prices.json",
-        logFile: "citadel_paper_log.csv",
-        upsideStop: 25425,
-        downsideStop: 24980,
-        peak: 25100,
-        legs: [
-          { id: "ce_25450_buy", label: "25450 CE", strike: 25450, type: "CE", qty: 65 },
-          { id: "pe_25250_buy", label: "25250 PE", strike: 25250, type: "PE", qty: 65 },
-          { id: "pe_24900_buy", label: "24900 PE", strike: 24900, type: "PE", qty: 65 },
-          { id: "ce_25400_sell", label: "25400 CE", strike: 25400, type: "CE", qty: -65 },
-          { id: "pe_25100_sell", label: "25100 PE", strike: 25100, type: "PE", qty: -130 },
-        ],
-      },
-      {
-        id: "iron_condor_25300",
-        label: "Iron Condor 25300",
-        subtitle: "25200 PE / 25400 CE short",
-        primary: false,
-        color: "#10b981",
-        charges: 103,
-        entryFile: "logs/iron_condor_25300_entry.json",
-        logFile: "logs/iron_condor_25300_log.csv",
-        upsideStop: 25425,
-        downsideStop: 25175,
-        rangeLow: 25200,
-        rangeHigh: 25400,
-        legs: [
-          { id: "ce_25400_sell", label: "25400 CE", strike: 25400, type: "CE", qty: -65 },
-          { id: "ce_25500_buy", label: "25500 CE", strike: 25500, type: "CE", qty: 65 },
-          { id: "pe_25200_sell", label: "25200 PE", strike: 25200, type: "PE", qty: -65 },
-          { id: "pe_25100_buy", label: "25100 PE", strike: 25100, type: "PE", qty: 65 },
-        ],
-      },
-      {
-        id: "bear_put_spread_25300",
-        label: "Bear Put Spread 25300",
-        subtitle: "25300 PE / 25100 PE",
-        primary: false,
-        color: "#f43f5e",
-        charges: 52,
-        entryFile: "logs/bear_put_spread_25300_entry.json",
-        logFile: "logs/bear_put_spread_25300_log.csv",
-        upsideStop: 25350,
-        targetLow: 25100,
-        legs: [
-          { id: "pe_25300_buy", label: "25300 PE", strike: 25300, type: "PE", qty: 65 },
-          { id: "pe_25100_sell", label: "25100 PE", strike: 25100, type: "PE", qty: -65 },
-        ],
-      },
-    ];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    let state = {
-      summaryRows: [],
-      entries: {},
-      strategyLogs: {},
-      selectedStrategy: "citadel_25200",
-      activeTab: "pnl",
+    const state = {
+      config: null,
+      items: [],          // enriched experiment objects
+      statusFilter: "all",
+      categoryFilter: "all",
+      search: "",
+      selectedId: null,
+      inspectorTab: "pnl",
       showAllRows: false,
+      sortKey: "latestPnl",
+      sortDir: "desc",
       chart: null,
+      refreshTimer: null,
     };
 
-    function parseCsv(text) {
-      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    const fmtINR = (val) => {
+      if (val == null || !Number.isFinite(val)) return "—";
+      const sign = val >= 0 ? "+" : "−";
+      return `${sign}₹${Math.abs(val).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+
+    const fmtINRAbs = (val) => {
+      if (val == null || !Number.isFinite(val)) return "—";
+      return `₹${Math.abs(val).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+
+    const fmtSpot = (val) => {
+      if (val == null || !Number.isFinite(val)) return "—";
+      return val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    const fmtShortTime = (iso) => {
+      if (!iso) return "—";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return String(iso);
+      return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])} ${m[4]}:${m[5]}`;
+    };
+
+    const escapeHtml = (str) =>
+      String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const pnlCls = (val) => (val == null || !Number.isFinite(val) ? "muted" : val >= 0 ? "pos" : "neg");
+
+    function parseNum(raw) {
+      if (raw == null) return null;
+      const trimmed = String(raw).trim();
+      if (trimmed === "") return null;
+      const n = Number(trimmed);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          out.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    function parseCSV(text) {
+      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 2) return [];
-      const headers = lines[0].split(",").map((h) => h.trim());
+      const headers = parseCSVLine(lines[0]).map((h) => h.trim());
       return lines.slice(1).map((line) => {
-        const vals = line.split(",");
+        const cols = parseCSVLine(line);
         const obj = {};
         headers.forEach((h, i) => {
-          obj[h] = (vals[i] ?? "").trim();
+          obj[h] = (cols[i] ?? "").trim();
         });
         return obj;
       });
     }
 
-    function fmtInr(val, showSign = true) {
-      if (!Number.isFinite(val)) return "—";
-      const sign = showSign ? (val > 0 ? "+" : val < 0 ? "−" : "") : (val < 0 ? "−" : "");
-      return `${sign}₹${Math.abs(val).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    function enrichExperiment(exp, rows, loadError) {
+      const tsCol = exp.timestamp_col || "timestamp_ist";
+      const spotCol = exp.spot_col || "spot";
+      const tDaysCol = exp.t_days_col || "T_days";
+      const isVal = exp.type === "validation";
+
+      const validRows = rows.filter((r) => r[tsCol]);
+      const firstRow = validRows[0] || null;
+      const lastRow = validRows[validRows.length - 1] || null;
+
+      const entrySpot = firstRow ? parseNum(firstRow[spotCol]) : null;
+      const latestSpot = lastRow ? parseNum(lastRow[spotCol]) : null;
+      const latestTs = lastRow ? lastRow[tsCol] : null;
+      const latestTDays = lastRow && exp.t_days_col ? parseNum(lastRow[tDaysCol]) : null;
+
+      const strategies = exp.strategies.map((s) => {
+        const pnlCol = isVal ? s.actual_pnl_col : s.net_col;
+        const predCol = isVal ? s.pred_pnl_col : null;
+        const errCol = isVal ? s.error_inr_col : null;
+        const errPtsCol = isVal ? s.error_pts_col : null;
+        const noteCol = isVal ? null : s.note_col;
+
+        const series = [];
+        const validVals = [];
+        let lastValidRow = null;
+        let absErrs = [];
+        let absErrPts = [];
+
+        validRows.forEach((r) => {
+          const val = parseNum(r[pnlCol]);
+          series.push(val);
+          if (val != null) {
+            validVals.push(val);
+            lastValidRow = r;
+          }
+          if (errCol) {
+            const e = parseNum(r[errCol]);
+            if (e != null) absErrs.push(Math.abs(e));
+          }
+          if (errPtsCol) {
+            const ep = parseNum(r[errPtsCol]);
+            if (ep != null) absErrPts.push(Math.abs(ep));
+          }
+        });
+
+        const latestPnl = lastValidRow ? parseNum(lastValidRow[pnlCol]) : null;
+        const latestPredPnl = isVal && lastValidRow && predCol ? parseNum(lastValidRow[predCol]) : null;
+        const latestErrInr = isVal && lastValidRow && errCol ? parseNum(lastValidRow[errCol]) : null;
+        const peakPnl = validVals.length ? Math.max(...validVals) : null;
+        const worstPnl = validVals.length ? Math.min(...validVals) : null;
+        const maeInr = absErrs.length ? absErrs.reduce((a, b) => a + b, 0) / absErrs.length : null;
+        const maePts = absErrPts.length ? absErrPts.reduce((a, b) => a + b, 0) / absErrPts.length : null;
+
+        let latestNote = "";
+        if (isVal) {
+          latestNote = maeInr != null ? `MAE ${fmtINRAbs(maeInr)} (${(maePts ?? 0).toFixed(2)} pts)` : "No error data";
+        } else if (noteCol) {
+          const rawLastNote = lastRow ? (lastRow[noteCol] || "") : "";
+          const fallbackNote = lastValidRow ? (lastValidRow[noteCol] || "") : "";
+          latestNote = rawLastNote || fallbackNote || "—";
+        }
+
+        const inferredStatus =
+          s.status ||
+          (/EXPIRED/i.test(latestNote) ? "ended" : exp.status);
+
+        return {
+          ...s,
+          expId: exp.id,
+          expTitle: exp.title,
+          expiry: exp.expiry,
+          pnlCol,
+          predCol,
+          errCol,
+          series,
+          validCount: validVals.length,
+          latestPnl,
+          latestPredPnl,
+          latestErrInr,
+          peakPnl,
+          worstPnl,
+          maeInr,
+          maePts,
+          latestNote,
+          effectiveStatus: inferredStatus,
+        };
+      });
+
+      const withPnl = strategies.filter((s) => s.latestPnl != null);
+      const leader = withPnl.length
+        ? [...withPnl].sort((a, b) => b.latestPnl - a.latestPnl)[0]
+        : strategies[0] || null;
+
+      return {
+        ...exp,
+        rows: validRows,
+        loadError,
+        tsCol,
+        spotCol,
+        tDaysCol,
+        entrySpot,
+        latestSpot,
+        latestTs,
+        latestTDays,
+        strategies,
+        leader,
+      };
     }
 
-    function fmtSpot(val) {
-      if (!Number.isFinite(val)) return "—";
-      return val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function fmtShortTime(iso) {
-      if (!iso) return "";
-      const [datePart, timePart] = iso.split("T");
-      const mmdd = datePart ? datePart.slice(5) : "";
-      const hhmm = timePart ? timePart.slice(0, 5) : "";
-      return `${mmdd} ${hhmm}`;
-    }
-
-    function fmtDisplayTime(iso) {
-      if (!iso) return "—";
-      const [datePart, timePart] = iso.split("T");
-      const hhmmss = timePart ? timePart.slice(0, 8) : "";
-      return `${datePart} ${hhmmss}`;
-    }
-
-    function pnlClass(val) {
-      if (val > 0) return "pos";
-      if (val < 0) return "neg";
-      return "neu";
-    }
-
-    function statusBadge(note) {
-      if (!note) return { cls: "pill", text: "OK" };
-      if (note.includes("ALERT")) return { cls: "pill pill-alert", text: note.replace("ALERT: ", "") };
-      if (note.includes("TARGET HIT")) return { cls: "pill pill-leader", text: note };
-      if (note.includes("IN RANGE")) return { cls: "pill pill-leader", text: "IN RANGE" };
-      if (note.includes("NEAR TENT PEAK")) return { cls: "pill pill-leader", text: note };
-      if (note.includes("ENTRY")) return { cls: "pill pill-paper", text: "ENTRY" };
-      return { cls: "pill", text: note };
-    }
-
-    function showError(msg) {
-      const el = document.getElementById("error-banner");
-      el.textContent = msg;
-      el.style.display = "block";
-    }
-
-    function clearError() {
-      const el = document.getElementById("error-banner");
-      el.style.display = "none";
-    }
-
-    async function fetchJson(path, bust) {
-      const resp = await fetch(`${path}?t=${bust}`, { cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${path}`);
-      return resp.json();
-    }
-
-    async function fetchText(path, bust) {
-      const resp = await fetch(`${path}?t=${bust}`, { cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${path}`);
-      return resp.text();
-    }
-
-    async function loadAll() {
-      const bust = Date.now();
-      try {
-        clearError();
-        const summaryText = await fetchText("summary_log.csv", bust);
-        state.summaryRows = parseCsv(summaryText);
-
-        await Promise.all(
-          STRATEGIES.map(async (s) => {
-            try {
-              const [entry, logText] = await Promise.all([
-                fetchJson(s.entryFile, bust),
-                fetchText(s.logFile, bust),
-              ]);
-              state.entries[s.id] = entry;
-              state.strategyLogs[s.id] = parseCsv(logText);
-            } catch (e) {
-              console.warn(`Optional load warning for ${s.id}:`, e);
-            }
-          })
-        );
-
-        renderAll();
-      } catch (err) {
-        const hint = window.location.protocol === "file:"
-          ? " (Opened via file:// — run `python -m http.server 8000` locally or view on GitHub Pages.)"
-          : "";
-        showError(`Could not load summary_log.csv: ${err.message}${hint}`);
+    function buildSparklineSVG(values, strokeColor) {
+      const clean = values.map((v, i) => ({ v, i })).filter((d) => d.v != null);
+      if (clean.length < 2) {
+        return `<svg class="spark-svg" viewBox="0 0 148 44"><line x1="2" y1="22" x2="146" y2="22" stroke="#2d4060" stroke-dasharray="3 3" stroke-width="1"/></svg>`;
       }
+      const ys = clean.map((d) => d.v);
+      const minV = Math.min(0, ...ys);
+      const maxV = Math.max(0, ...ys);
+      const span = maxV - minV || 1;
+      const padX = 5;
+      const padY = 5;
+      const w = 148 - padX * 2;
+      const h = 44 - padY * 2;
+      const mapX = (idx) => padX + (idx / Math.max(1, values.length - 1)) * w;
+      const mapY = (val) => padY + h - ((val - minV) / span) * h;
+
+      const zeroY = mapY(0);
+      const pts = clean.map((d) => `${mapX(d.i).toFixed(1)},${mapY(d.v).toFixed(1)}`).join(" ");
+      const lastPt = clean[clean.length - 1];
+      const lx = mapX(lastPt.i).toFixed(1);
+      const ly = mapY(lastPt.v).toFixed(1);
+      const dotColor = lastPt.v >= 0 ? "#10b981" : "#f43f5e";
+
+      return `
+        <svg class="spark-svg" viewBox="0 0 148 44" aria-hidden="true">
+          <line x1="${padX}" y1="${zeroY.toFixed(1)}" x2="${148 - padX}" y2="${zeroY.toFixed(1)}" stroke="#334155" stroke-dasharray="3 3" stroke-width="1" />
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />
+          <circle cx="${lx}" cy="${ly}" r="3.2" fill="${dotColor}" stroke="#080c14" stroke-width="1.2" />
+        </svg>
+      `;
     }
 
-    function renderHeader() {
-      const rows = state.summaryRows;
-      if (!rows.length) return;
-      const first = rows[0];
-      const latest = rows[rows.length - 1];
-      const entrySpot = parseFloat(first.spot);
-      const currSpot = parseFloat(latest.spot);
-      const diff = currSpot - entrySpot;
-      const pct = entrySpot ? (diff / entrySpot) * 100 : 0;
+    function renderKPIs() {
+      const items = state.items;
+      const activeExps = items.filter((e) => e.status === "active");
+      const endedExps = items.filter((e) => e.status === "ended");
+      const allStrats = items.flatMap((e) => e.strategies);
+      const activeStrats = allStrats.filter((s) => s.effectiveStatus === "active");
+      const endedStrats = allStrats.filter((s) => s.effectiveStatus === "ended");
 
-      document.getElementById("spot-val").textContent = fmtSpot(currSpot);
-      const chgEl = document.getElementById("spot-chg");
-      chgEl.textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
-      chgEl.className = `spot-chg tabular ${pnlClass(diff)}`;
+      const activeLeader = activeStrats
+        .filter((s) => s.latestPnl != null)
+        .sort((a, b) => b.latestPnl - a.latestPnl)[0] || null;
 
-      document.getElementById("last-updated").textContent =
-        `Last snapshot: ${fmtDisplayTime(latest.timestamp_ist)} IST · Entry Spot: ${fmtSpot(entrySpot)} · ${rows.length} snapshots`;
+      const endedWinner = endedStrats
+        .filter((s) => s.latestPnl != null)
+        .sort((a, b) => b.latestPnl - a.latestPnl)[0] || null;
+
+      const valStrats = allStrats.filter((s) => s.maeInr != null);
+      const avgMae = valStrats.length
+        ? valStrats.reduce((a, b) => a + b.maeInr, 0) / valStrats.length
+        : null;
+      const bestMae = valStrats.length
+        ? [...valStrats].sort((a, b) => a.maeInr - b.maeInr)[0]
+        : null;
+
+      const cards = [
+        {
+          accent: "#10b981",
+          label: "Active Tracking",
+          value: `${activeExps.length} groups`,
+          cls: "pos",
+          sub: `${activeStrats.length} live strategies across active logs`,
+        },
+        {
+          accent: "#94a3b8",
+          label: "Ended / Archived",
+          value: `${endedExps.length} group${endedExps.length === 1 ? "" : "s"}`,
+          cls: "",
+          sub: `${endedStrats.length} ended strategies preserved`,
+        },
+        {
+          accent: "#38bdf8",
+          label: "Best Live P&L",
+          value: activeLeader ? fmtINR(activeLeader.latestPnl) : "—",
+          cls: activeLeader ? pnlCls(activeLeader.latestPnl) : "muted",
+          sub: activeLeader ? `${activeLeader.label} · ${activeLeader.expiry}` : "No live data yet",
+        },
+        {
+          accent: "#a78bfa",
+          label: "Best Ended Result",
+          value: endedWinner ? fmtINR(endedWinner.latestPnl) : "—",
+          cls: endedWinner ? pnlCls(endedWinner.latestPnl) : "muted",
+          sub: endedWinner ? `${endedWinner.label} · ${endedWinner.expiry}` : "No ended trades yet",
+        },
+        {
+          accent: "#f59e0b",
+          label: "Black-76 Avg MAE",
+          value: avgMae != null ? fmtINRAbs(avgMae) : "—",
+          cls: avgMae != null ? "warn" : "muted",
+          sub: bestMae ? `Tightest: ${bestMae.label} (${fmtINRAbs(bestMae.maeInr)})` : "No validation group yet",
+        },
+      ];
+
+      document.getElementById("kpi-grid").innerHTML = cards.map((c) => `
+        <div class="kpi-card" style="--accent:${c.accent};">
+          <div class="kpi-label">${escapeHtml(c.label)}</div>
+          <div class="kpi-value ${c.cls}">${escapeHtml(c.value)}</div>
+          <div class="kpi-sub">${escapeHtml(c.sub)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderCategoryFilters() {
+      const cats = [...new Set(state.items.map((e) => e.category).filter(Boolean))];
+      const wrap = document.getElementById("category-filters");
+      wrap.innerHTML = [
+        `<button type="button" class="pill-btn ${state.categoryFilter === "all" ? "active" : ""}" data-cat="all">All Types</button>`,
+        ...cats.map((c) =>
+          `<button type="button" class="pill-btn ${state.categoryFilter === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+        ),
+      ].join("");
+
+      wrap.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.categoryFilter = btn.dataset.cat;
+          renderCategoryFilters();
+          renderCards();
+        });
+      });
+    }
+
+    function getFilteredExperiments() {
+      const q = state.search.trim().toLowerCase();
+      return state.items.filter((exp) => {
+        if (state.statusFilter !== "all" && exp.status !== state.statusFilter) return false;
+        if (state.categoryFilter !== "all" && exp.category !== state.categoryFilter) return false;
+        if (q) {
+          const hay = [
+            exp.title, exp.category, exp.expiry, exp.date_label, exp.thesis,
+            ...exp.strategies.flatMap((s) => [s.label, s.id, s.legs_short, s.latestNote]),
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
     }
 
     function renderCards() {
-      const grid = document.getElementById("cards-grid");
-      const rows = state.summaryRows;
-      if (!rows.length) {
-        grid.innerHTML = "";
+      const filtered = getFilteredExperiments();
+      const grid = document.getElementById("exp-grid");
+      document.getElementById("exp-count-note").textContent =
+        `Showing ${filtered.length} of ${state.items.length} experiments`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">No experiments match your current filter. Try clearing search or selecting <strong>All</strong>.</div>`;
         return;
       }
-      const latest = rows[rows.length - 1];
-      let bestId = null;
-      let bestNet = -Infinity;
-      STRATEGIES.forEach((s) => {
-        const v = parseFloat(latest[`${s.id}_net`]);
-        if (Number.isFinite(v) && v > bestNet) {
-          bestNet = v;
-          bestId = s.id;
-        }
-      });
 
-      grid.innerHTML = STRATEGIES.map((s) => {
-        const gross = parseFloat(latest[`${s.id}_gross`]);
-        const net = parseFloat(latest[`${s.id}_net`]);
-        const note = latest[`${s.id}_note`] || "";
-        const badge = statusBadge(note);
-        const nets = rows.map((r) => parseFloat(r[`${s.id}_net`])).filter(Number.isFinite);
-        const high = Math.max(...nets);
-        const low = Math.min(...nets);
-        const isLeader = s.id === bestId;
-        const isSelected = s.id === state.selectedStrategy;
+      grid.innerHTML = filtered.map((exp) => {
+        const isSelected = exp.id === state.selectedId;
+        const isEnded = exp.status === "ended";
+        const statusBadge = isEnded
+          ? `<span class="badge badge-ended">✓ Ended</span>`
+          : `<span class="badge badge-live"><span class="dot"></span>Active</span>`;
+        const catClass =
+          exp.type === "validation" ? "badge-amber"
+            : exp.category === "Calendar" ? "badge-violet"
+              : "badge-sky";
 
-        return `
-          <div class="card ${isLeader ? "is-leader" : ""} ${isSelected ? "is-selected" : ""}" data-strategy="${s.id}">
-            <div class="card-top">
-              <div>
-                <div class="strategy-name">
-                  <span class="swatch" style="background:${s.color}"></span>
-                  ${s.label}
+        const spotMove =
+          exp.entrySpot != null && exp.latestSpot != null
+            ? exp.latestSpot - exp.entrySpot
+            : null;
+        const spotMoveText = spotMove != null
+          ? `(${spotMove >= 0 ? "+" : ""}${spotMove.toFixed(1)} pts)`
+          : "";
+
+        const leader = exp.leader;
+        const sparkColor = leader && leader.latestPnl != null && leader.latestPnl < 0 ? "#f43f5e" : "#10b981";
+        const sparkSvg = leader ? buildSparklineSVG(leader.series, sparkColor) : "";
+
+        const rowsHtml = exp.strategies.map((s) => {
+          const badgeTag = s.effectiveStatus === "ended" && !isEnded ? " [EXP]" : "";
+          return `
+            <div class="strat-row" data-select-exp="${escapeHtml(exp.id)}">
+              <div class="strat-left">
+                <span class="strat-dot" style="background:${escapeHtml(s.color)};"></span>
+                <div class="strat-names">
+                  <span class="strat-name">${escapeHtml(s.label)}${escapeHtml(badgeTag)}</span>
+                  <span class="strat-legs">${escapeHtml(s.legs_short || "")}</span>
                 </div>
-                <div class="strategy-sub">${s.subtitle}</div>
               </div>
-              <span class="${isLeader ? "pill pill-leader" : s.primary ? "pill pill-watch" : "pill"}">
-                ${isLeader ? "LEADER" : s.primary ? "WATCH" : `₹${s.charges}`}
-              </span>
+              <div class="strat-right">
+                <span class="strat-pnl ${pnlCls(s.latestPnl)}">${fmtINR(s.latestPnl)}</span>
+                <span class="strat-note">${escapeHtml(s.latestNote)}</span>
+              </div>
             </div>
-            <div class="pnl-val tabular ${pnlClass(net)}">${fmtInr(net)}</div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <span class="${badge.cls}">${badge.text}</span>
-              <span class="strategy-sub tabular">Gross ${fmtInr(gross)}</span>
-            </div>
-            <div class="card-stats tabular">
-              <span>Hi: <strong class="${pnlClass(high)}">${fmtInr(high)}</strong></span>
-              <span>Lo: <strong class="${pnlClass(low)}">${fmtInr(low)}</strong></span>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
 
-      grid.querySelectorAll(".card").forEach((card) => {
-        card.addEventListener("click", () => {
-          state.selectedStrategy = card.dataset.strategy;
-          renderCards();
-          renderStrategyTabs();
-          renderLegs();
-        });
-      });
-    }
+        const detailBtn = exp.detail_page
+          ? `<a class="btn-link" href="${escapeHtml(exp.detail_page)}">${escapeHtml(exp.detail_label || "Open Page →")}</a>`
+          : "";
 
-    function renderStrategyTabs() {
-      const wrap = document.getElementById("strategy-tabs");
-      wrap.innerHTML = STRATEGIES.map(
-        (s) => `<button type="button" class="${s.id === state.selectedStrategy ? "active" : ""}" data-strategy="${s.id}">${s.label}</button>`
-      ).join("");
-      wrap.querySelectorAll("button").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.selectedStrategy = btn.dataset.strategy;
-          renderCards();
-          renderStrategyTabs();
-          renderLegs();
-        });
-      });
-    }
+        const folderBtn = exp.folder_url
+          ? `<a class="btn-link" href="${escapeHtml(exp.folder_url)}" target="_blank" rel="noopener">Files ↗</a>`
+          : "";
 
-    function renderLegs() {
-      const s = STRATEGIES.find((x) => x.id === state.selectedStrategy) || STRATEGIES[0];
-      const entry = state.entries[s.id];
-      const logs = state.strategyLogs[s.id] || [];
-      const latestLog = logs.length ? logs[logs.length - 1] : null;
-      document.getElementById("legs-title").textContent = `Strategy Legs — ${s.label} (${s.id})`;
+        const errNote = exp.loadError
+          ? `<div class="muted" style="font-size:0.75rem;color:var(--amber);">CSV not ready yet: ${escapeHtml(exp.loadError)}</div>`
+          : "";
 
-      const metaEl = document.getElementById("legs-meta");
-      const tbody = document.getElementById("legs-tbody");
-
-      if (!entry) {
-        metaEl.innerHTML = `<span>Entry file <code>${s.entryFile}</code> not loaded.</span>`;
-        tbody.innerHTML = "";
-        return;
-      }
-
-      let netCash = 0;
-      let totalGross = 0;
-      const rowsHtml = s.legs.map((leg) => {
-        const entryLtp = parseFloat(entry.legs[leg.id]);
-        const latestLtp = latestLog ? parseFloat(latestLog[leg.id]) : NaN;
-        const legPnl = Number.isFinite(latestLtp) ? (latestLtp - entryLtp) * leg.qty : NaN;
-        netCash += -leg.qty * entryLtp;
-        if (Number.isFinite(legPnl)) totalGross += legPnl;
-        const side = leg.qty > 0 ? "BUY" : "SELL";
-        const sideCls = leg.qty > 0 ? "pos" : "neg";
         return `
-          <tr>
-            <td class="left"><strong>${leg.label}</strong></td>
-            <td class="${sideCls}"><strong>${side}</strong></td>
-            <td class="tabular">${Math.abs(leg.qty)}</td>
-            <td class="tabular">${leg.strike}</td>
-            <td class="tabular">₹${Number.isFinite(entryLtp) ? entryLtp.toFixed(2) : "—"}</td>
-            <td class="tabular">₹${Number.isFinite(latestLtp) ? latestLtp.toFixed(2) : "—"}</td>
-            <td class="tabular ${pnlClass(legPnl)}"><strong>${fmtInr(legPnl)}</strong></td>
-          </tr>
+          <article class="exp-card ${isSelected ? "selected" : ""} ${isEnded ? "ended-card" : ""}" data-card-id="${escapeHtml(exp.id)}">
+            <div>
+              <div class="exp-top">
+                <div class="exp-badges">
+                  ${statusBadge}
+                  <span class="badge ${catClass}">${escapeHtml(exp.category)}</span>
+                  <span class="badge badge-ended">${escapeHtml(exp.expiry)}</span>
+                </div>
+                <span class="exp-date tabular">${escapeHtml(exp.date_label)}</span>
+              </div>
+              <div class="exp-title">${escapeHtml(exp.title)}</div>
+              <p class="exp-thesis" style="margin-top:4px;">${escapeHtml(exp.thesis)}</p>
+            </div>
+
+            <div class="exp-meta-strip tabular">
+              <span><strong>${exp.rows.length}</strong> snapshots</span>
+              <span>Spot: <strong>${fmtSpot(exp.entrySpot)}</strong> → <strong>${fmtSpot(exp.latestSpot)}</strong> <span class="muted">${spotMoveText}</span></span>
+              ${exp.latestTDays != null ? `<span>T: <strong>${exp.latestTDays.toFixed(2)}d</strong></span>` : ""}
+            </div>
+
+            ${errNote}
+
+            ${leader ? `
+              <div class="spark-row tabular">
+                <div class="spark-info">
+                  <span class="spark-lbl">${isEnded ? "Winner (Final)" : "Leader (Latest)"}</span>
+                  <span class="spark-val ${pnlCls(leader.latestPnl)}">${fmtINR(leader.latestPnl)}</span>
+                  <span class="spark-sub">${escapeHtml(leader.label)} · Last ${fmtShortTime(exp.latestTs)}</span>
+                </div>
+                ${sparkSvg}
+              </div>
+            ` : ""}
+
+            <div class="strat-list">${rowsHtml}</div>
+
+            <div class="exp-footer">
+              <div class="exp-footer-left">
+                <button type="button" class="${isSelected ? "btn-primary" : ""}" data-select-exp="${escapeHtml(exp.id)}">
+                  ${isSelected ? "Inspecting Below" : "Inspect Here"}
+                </button>
+                ${detailBtn}
+              </div>
+              ${folderBtn}
+            </div>
+          </article>
         `;
       }).join("");
 
-      const cashTag = netCash >= 0 ? "Credit" : "Debit";
-      const totalNet = totalGross - s.charges;
-      const stopParts = [];
-      if (s.upsideStop) stopParts.push(`Upside Stop: <strong>≥ ${s.upsideStop.toLocaleString("en-IN")}</strong>`);
-      if (s.downsideStop) stopParts.push(`Downside Stop: <strong>≤ ${s.downsideStop.toLocaleString("en-IN")}</strong>`);
-      if (s.peak) stopParts.push(`Tent Peak: <strong>${s.peak.toLocaleString("en-IN")}</strong>`);
-      if (s.rangeLow && s.rangeHigh) stopParts.push(`Range: <strong>${s.rangeLow}–${s.rangeHigh}</strong>`);
-      if (s.targetLow) stopParts.push(`Target: <strong>≤ ${s.targetLow.toLocaleString("en-IN")}</strong>`);
+      grid.querySelectorAll("[data-select-exp]").forEach((el) => {
+        el.addEventListener("click", () => {
+          selectExperiment(el.dataset.selectExp, true);
+        });
+      });
+    }
 
-      metaEl.innerHTML = `
-        <span>Entry: <strong>${fmtDisplayTime(entry.timestamp_ist)} IST</strong> @ Spot <strong>${fmtSpot(entry.spot)}</strong></span>
-        <span>Net ${cashTag}: <strong>${fmtInr(netCash, false)}</strong></span>
-        <span>Charges: <strong>₹${s.charges}</strong></span>
-        <span>Latest Net: <strong class="${pnlClass(totalNet)}">${fmtInr(totalNet)}</strong></span>
-        ${stopParts.join(" · ")}
+    function selectExperiment(id, scroll = false) {
+      const exp = state.items.find((e) => e.id === id);
+      if (!exp) return;
+      state.selectedId = id;
+      if (exp.type !== "validation" && state.inspectorTab === "error") {
+        state.inspectorTab = "pnl";
+      }
+      renderCards();
+      renderInspector();
+      if (scroll) {
+        document.getElementById("inspector-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function renderInspector() {
+      const exp = state.items.find((e) => e.id === state.selectedId) || state.items[0];
+      if (!exp) return;
+      state.selectedId = exp.id;
+
+      const isEnded = exp.status === "ended";
+      const isVal = exp.type === "validation";
+
+      document.getElementById("inspector-badges").innerHTML = `
+        ${isEnded ? `<span class="badge badge-ended">✓ Ended</span>` : `<span class="badge badge-live"><span class="dot"></span>Active</span>`}
+        <span class="badge ${isVal ? "badge-amber" : "badge-sky"}">${escapeHtml(exp.category)}</span>
+        <span class="badge badge-ended">${escapeHtml(exp.expiry)}</span>
+        <span class="badge badge-ended">${escapeHtml(exp.date_label)}</span>
       `;
-      tbody.innerHTML = rowsHtml;
-    }
+      document.getElementById("inspector-title").textContent = exp.title;
+      document.getElementById("inspector-thesis").textContent = `${exp.thesis} (${exp.charges_note})`;
 
-    function renderLogTable() {
-      const rows = [...state.summaryRows].reverse();
-      const shown = state.showAllRows ? rows : rows.slice(0, 15);
-      document.getElementById("log-title").textContent =
-        `Snapshot Log (showing ${shown.length} of ${rows.length} rows)`;
-      document.getElementById("toggle-rows-btn").textContent =
-        state.showAllRows ? "Show latest 15" : `Show all ${rows.length} rows`;
-
-      const tbody = document.getElementById("log-tbody");
-      tbody.innerHTML = shown.map((r) => {
-        const cols = ["citadel_25200", "citadel_25300", "citadel_25400", "iron_condor_25300", "bear_put_spread_25300"]
-          .map((id) => {
-            const v = parseFloat(r[`${id}_net`]);
-            return `<td class="tabular ${pnlClass(v)}">${fmtInr(v)}</td>`;
-          })
-          .join("");
-        return `
-          <tr>
-            <td class="left tabular">${fmtDisplayTime(r.timestamp_ist)}</td>
-            <td class="tabular">${fmtSpot(parseFloat(r.spot))}</td>
-            ${cols}
-            <td class="left">${r.best_strategy || ""}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function computePayoff(strategy, entry, spot) {
-      let pnl = 0;
-      for (const leg of strategy.legs) {
-        const entryPrice = parseFloat(entry.legs[leg.id]);
-        const intrinsic = leg.type === "CE"
-          ? Math.max(0, spot - leg.strike)
-          : Math.max(0, leg.strike - spot);
-        pnl += (intrinsic - entryPrice) * leg.qty;
+      const actions = [];
+      if (exp.detail_page) {
+        actions.push(`<a class="btn-link btn-primary" href="${escapeHtml(exp.detail_page)}">${escapeHtml(exp.detail_label || "Open Dedicated Page →")}</a>`);
       }
-      return pnl - strategy.charges;
+      actions.push(`<a class="btn-link" href="${escapeHtml(exp.csv)}" target="_blank" rel="noopener">Raw CSV</a>`);
+      if (exp.folder_url) {
+        actions.push(`<a class="btn-link" href="${escapeHtml(exp.folder_url)}" target="_blank" rel="noopener">GitHub ↗</a>`);
+      }
+      document.getElementById("inspector-actions").innerHTML = actions.join("");
+
+      const errBtn = document.getElementById("tab-error-btn");
+      errBtn.style.display = isVal ? "" : "none";
+      if (!isVal && state.inspectorTab === "error") state.inspectorTab = "pnl";
+
+      document.querySelectorAll("#inspector-tabs .tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === state.inspectorTab);
+      });
+
+      document.getElementById("inspector-meta").textContent = exp.rows.length
+        ? `${exp.rows.length} rows · ${fmtShortTime(exp.rows[0][exp.tsCol])} → ${fmtShortTime(exp.latestTs)} IST · Spot ${fmtSpot(exp.latestSpot)}`
+        : "No snapshots yet";
+
+      renderInspectorChart(exp);
+      renderInspectorTable(exp);
     }
 
-    function renderChart() {
-      const canvas = document.getElementById("main-chart");
-      const titleEl = document.getElementById("chart-title");
-      const rows = state.summaryRows;
-      if (!rows.length) return;
-
+    function renderInspectorChart(exp) {
       if (state.chart) {
         state.chart.destroy();
         state.chart = null;
       }
 
-      const commonOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: "index", intersect: false },
-        plugins: {
-          legend: {
-            labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } },
-          },
-          tooltip: {
-            backgroundColor: "#0f172a",
-            borderColor: "#334155",
-            borderWidth: 1,
-            titleColor: "#f8fafc",
-            bodyColor: "#e2e8f0",
-            padding: 10,
-          },
-        },
-        scales: {
-          x: {
-            ticks: { color: "#94a3b8", maxRotation: 0, autoSkipPadding: 18, font: { size: 11 } },
-            grid: { color: "rgba(148, 163, 184, 0.08)" },
-          },
-          y: {
-            ticks: { color: "#94a3b8", font: { size: 11 } },
-            grid: { color: "rgba(148, 163, 184, 0.1)" },
-          },
-        },
-      };
+      const ctx = document.getElementById("inspector-chart").getContext("2d");
+      const labels = exp.rows.map((r) => fmtShortTime(r[exp.tsCol]));
+      const isVal = exp.type === "validation";
 
-      if (state.activeTab === "pnl") {
-        titleEl.textContent = "Net P&L Over Time (IST, net of entry charges)";
-        const labels = rows.map((r) => fmtShortTime(r.timestamp_ist));
-        const datasets = STRATEGIES.map((s) => ({
-          label: s.label,
-          data: rows.map((r) => parseFloat(r[`${s.id}_net`])),
+      let type = "line";
+      let datasets = [];
+      let yPrefix = "₹";
+
+      if (state.inspectorTab === "spot") {
+        yPrefix = "";
+        datasets = [{
+          label: "Nifty 50 Spot",
+          data: exp.rows.map((r) => parseNum(r[exp.spotCol])),
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(56, 189, 248, 0.12)",
+          fill: true,
+          borderWidth: 2.3,
+          pointRadius: exp.rows.length > 50 ? 1.5 : 3,
+          tension: 0.2,
+          spanGaps: true,
+        }];
+      } else if (state.inspectorTab === "error" && isVal) {
+        type = "bar";
+        datasets = exp.strategies.map((s) => ({
+          label: `${s.label} Error (₹)`,
+          data: exp.rows.map((r) => parseNum(r[s.errCol])),
+          backgroundColor: `${s.color}aa`,
           borderColor: s.color,
-          backgroundColor: s.color,
-          borderWidth: s.primary ? 2.6 : 1.9,
-          pointRadius: 0,
-          pointHoverRadius: 4,
-          tension: 0.18,
-        }));
-        datasets.push({
-          label: "Breakeven (₹0)",
-          data: labels.map(() => 0),
-          borderColor: "rgba(148, 163, 184, 0.4)",
-          borderDash: [5, 5],
           borderWidth: 1,
-          pointRadius: 0,
-          fill: false,
-        });
-        state.chart = new Chart(canvas, {
-          type: "line",
-          data: { labels, datasets },
-          options: {
-            ...commonOptions,
-            plugins: {
-              ...commonOptions.plugins,
-              tooltip: {
-                ...commonOptions.plugins.tooltip,
-                callbacks: {
-                  title: (items) => {
-                    const idx = items[0].dataIndex;
-                    return `${fmtDisplayTime(rows[idx].timestamp_ist)} IST · Spot ${fmtSpot(parseFloat(rows[idx].spot))}`;
-                  },
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtInr(ctx.parsed.y)}`,
-                },
-              },
-            },
-            scales: {
-              ...commonOptions.scales,
-              y: {
-                ...commonOptions.scales.y,
-                ticks: {
-                  ...commonOptions.scales.y.ticks,
-                  callback: (v) => `₹${Number(v).toLocaleString("en-IN")}`,
-                },
-              },
-            },
-          },
-        });
-      } else if (state.activeTab === "spot") {
-        titleEl.textContent = "Nifty 50 Spot Over Time (IST)";
-        const labels = rows.map((r) => fmtShortTime(r.timestamp_ist));
-        const entrySpot = parseFloat(rows[0].spot);
-        state.chart = new Chart(canvas, {
-          type: "line",
-          data: {
-            labels,
-            datasets: [
-              {
-                label: "Nifty 50 Spot",
-                data: rows.map((r) => parseFloat(r.spot)),
-                borderColor: "#38bdf8",
-                backgroundColor: "rgba(56, 189, 248, 0.12)",
-                fill: true,
-                borderWidth: 2.2,
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                tension: 0.15,
-              },
-              {
-                label: `Entry Spot (${entrySpot.toFixed(2)})`,
-                data: labels.map(() => entrySpot),
-                borderColor: "rgba(245, 158, 11, 0.55)",
-                borderDash: [5, 5],
-                borderWidth: 1.2,
-                pointRadius: 0,
-              },
-            ],
-          },
-          options: {
-            ...commonOptions,
-            plugins: {
-              ...commonOptions.plugins,
-              tooltip: {
-                ...commonOptions.plugins.tooltip,
-                callbacks: {
-                  title: (items) => `${fmtDisplayTime(rows[items[0].dataIndex].timestamp_ist)} IST`,
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtSpot(ctx.parsed.y)}`,
-                },
-              },
-            },
-          },
-        });
+          borderRadius: 4,
+        }));
       } else {
-        titleEl.textContent = "Expiry Payoff Curve (Net of Entry Charges, from locked entry LTPs)";
-        const spots = [];
-        for (let sp = 24700; sp <= 25600; sp += 10) spots.push(sp);
-        const currSpot = parseFloat(rows[rows.length - 1].spot);
-
-        const datasets = STRATEGIES.filter((s) => state.entries[s.id]).map((s) => ({
-          label: s.label,
-          data: spots.map((sp) => computePayoff(s, state.entries[s.id], sp)),
-          borderColor: s.color,
-          borderWidth: s.primary ? 2.6 : 1.9,
-          pointRadius: 0,
-          pointHoverRadius: 4,
-          tension: 0,
-        }));
-        datasets.push({
-          label: "Breakeven (₹0)",
-          data: spots.map(() => 0),
-          borderColor: "rgba(148, 163, 184, 0.4)",
-          borderDash: [5, 5],
-          borderWidth: 1,
-          pointRadius: 0,
-        });
-
-        const verticalLinePlugin = {
-          id: "spotMarker",
-          afterDatasetsDraw(chart) {
-            const idx = spots.findIndex((sp) => sp >= currSpot);
-            if (idx < 0) return;
-            const x = chart.scales.x.getPixelForValue(idx);
-            const { top, bottom } = chart.chartArea;
-            const ctx = chart.ctx;
-            ctx.save();
-            ctx.beginPath();
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = "#f8fafc";
-            ctx.lineWidth = 1.2;
-            ctx.moveTo(x, top);
-            ctx.lineTo(x, bottom);
-            ctx.stroke();
-            ctx.fillStyle = "#f8fafc";
-            ctx.font = "600 11px Inter, sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(`Spot ${Math.round(currSpot)}`, x, top + 12);
-            ctx.restore();
-          },
-        };
-
-        state.chart = new Chart(canvas, {
-          type: "line",
-          data: { labels: spots, datasets },
-          plugins: [verticalLinePlugin],
-          options: {
-            ...commonOptions,
-            plugins: {
-              ...commonOptions.plugins,
-              tooltip: {
-                ...commonOptions.plugins.tooltip,
-                callbacks: {
-                  title: (items) => `Expiry Spot: ${Number(items[0].label).toLocaleString("en-IN")}`,
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtInr(ctx.parsed.y)}`,
-                },
-              },
-            },
-            scales: {
-              ...commonOptions.scales,
-              y: {
-                ...commonOptions.scales.y,
-                ticks: {
-                  ...commonOptions.scales.y.ticks,
-                  callback: (v) => `₹${Number(v).toLocaleString("en-IN")}`,
-                },
-              },
-            },
-          },
+        exp.strategies.forEach((s) => {
+          datasets.push({
+            label: isVal ? `${s.label} Actual (₹)` : `${s.label} (₹)`,
+            data: s.series,
+            borderColor: s.color,
+            backgroundColor: `${s.color}22`,
+            borderWidth: 2.3,
+            pointRadius: exp.rows.length > 50 ? 1.2 : 3,
+            tension: 0.18,
+            spanGaps: false,
+          });
+          if (isVal && s.predCol) {
+            datasets.push({
+              label: `${s.label} Black-76 Pred (₹)`,
+              data: exp.rows.map((r) => parseNum(r[s.predCol])),
+              borderColor: s.pred_color || s.color,
+              borderDash: [6, 4],
+              borderWidth: 1.8,
+              pointRadius: exp.rows.length > 50 ? 0 : 2.2,
+              tension: 0.18,
+              spanGaps: false,
+            });
+          }
         });
       }
-    }
 
-    function renderAll() {
-      renderHeader();
-      renderCards();
-      renderStrategyTabs();
-      renderLegs();
-      renderLogTable();
-      renderChart();
-    }
+      Chart.defaults.color = "#8ea0ba";
+      Chart.defaults.borderColor = "#1e2a40";
+      Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
-    document.querySelectorAll(".chart-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".chart-tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.activeTab = btn.dataset.tab;
-        renderChart();
+      state.chart = new Chart(ctx, {
+        type,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 13, padding: 12 } },
+            tooltip: {
+              callbacks: {
+                label: (c) => {
+                  const v = c.parsed.y;
+                  if (v == null) return `${c.dataset.label}: —`;
+                  return yPrefix === "₹"
+                    ? `${c.dataset.label}: ${fmtINR(v)}`
+                    : `${c.dataset.label}: ${fmtSpot(v)}`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxTicksLimit: 10 },
+            },
+            y: {
+              grid: { color: "rgba(30, 42, 64, 0.75)" },
+              ticks: {
+                callback: (v) => (yPrefix === "₹" ? `₹${v}` : Number(v).toLocaleString("en-IN")),
+              },
+            },
+          },
+        },
       });
-    });
+    }
 
-    document.getElementById("toggle-rows-btn").addEventListener("click", () => {
-      state.showAllRows = !state.showAllRows;
-      renderLogTable();
-    });
+    function renderInspectorTable(exp) {
+      const thead = document.getElementById("inspector-thead");
+      const tbody = document.getElementById("inspector-tbody");
+      const isVal = exp.type === "validation";
 
-    document.getElementById("refresh-btn").addEventListener("click", loadAll);
+      const cols = isVal
+        ? [
+            `<th class="left">Timestamp (IST)</th>`,
+            `<th>Spot</th>`,
+            `<th>T (days)</th>`,
+            ...exp.strategies.flatMap((s) => [
+              `<th>${escapeHtml(s.label)} Act (₹)</th>`,
+              `<th>${escapeHtml(s.label)} Pred (₹)</th>`,
+              `<th>${escapeHtml(s.label)} Err (₹)</th>`,
+            ]),
+          ]
+        : [
+            `<th class="left">Timestamp (IST)</th>`,
+            `<th>Spot</th>`,
+            ...exp.strategies.map((s) => `<th>${escapeHtml(s.label)} (₹)</th>`),
+            `<th class="left">Best / Leader</th>`,
+          ];
+      thead.innerHTML = `<tr>${cols.join("")}</tr>`;
 
-    setInterval(() => {
-      if (document.getElementById("auto-refresh").checked) {
-        loadAll();
+      const newest = [...exp.rows].reverse();
+      const visible = state.showAllRows ? newest : newest.slice(0, 15);
+
+      document.getElementById("inspector-row-note").textContent =
+        newest.length > 15
+          ? `Showing ${visible.length} of ${newest.length} rows`
+          : `${newest.length} row${newest.length === 1 ? "" : "s"}`;
+      const toggleBtn = document.getElementById("toggle-rows-btn");
+      toggleBtn.style.display = newest.length > 15 ? "" : "none";
+      toggleBtn.textContent = state.showAllRows ? "Show last 15" : "Show all rows";
+
+      tbody.innerHTML = visible.map((r) => {
+        const spotVal = parseNum(r[exp.spotCol]);
+        if (isVal) {
+          const tDays = parseNum(r[exp.tDaysCol]);
+          return `
+            <tr>
+              <td class="left">${fmtShortTime(r[exp.tsCol])}</td>
+              <td>${fmtSpot(spotVal)}</td>
+              <td>${tDays != null ? tDays.toFixed(3) : "—"}</td>
+              ${exp.strategies.map((s) => {
+                const a = parseNum(r[s.actual_pnl_col]);
+                const p = parseNum(r[s.pred_pnl_col]);
+                const e = parseNum(r[s.error_inr_col]);
+                return `
+                  <td class="${pnlCls(a)}">${fmtINR(a)}</td>
+                  <td class="muted">${fmtINR(p)}</td>
+                  <td class="${pnlCls(e)}">${fmtINR(e)}</td>
+                `;
+              }).join("")}
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td class="left">${fmtShortTime(r[exp.tsCol])}</td>
+            <td>${fmtSpot(spotVal)}</td>
+            ${exp.strategies.map((s) => {
+              const v = parseNum(r[s.net_col]);
+              return `<td class="${pnlCls(v)}">${v != null ? fmtINR(v) : "—"}</td>`;
+            }).join("")}
+            <td class="left muted">${escapeHtml(r.best_strategy || "—")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLeaderboard() {
+      const rows = state.items.flatMap((exp) =>
+        exp.strategies.map((s) => ({
+          expId: exp.id,
+          expTitle: exp.title,
+          label: s.label,
+          color: s.color,
+          status: s.effectiveStatus,
+          expiry: exp.expiry,
+          latestPnl: s.latestPnl,
+          peakPnl: s.peakPnl,
+          worstPnl: s.worstPnl,
+          snapshots: s.validCount,
+          note: s.latestNote,
+        }))
+      );
+
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      rows.sort((a, b) => {
+        const va = a[state.sortKey];
+        const vb = b[state.sortKey];
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        if (typeof va === "string") return va.localeCompare(vb) * dir;
+        return (va - vb) * dir;
+      });
+
+      document.getElementById("leaderboard-tbody").innerHTML = rows.map((r) => `
+        <tr class="clickable" data-lb-exp="${escapeHtml(r.expId)}">
+          <td class="left">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <span class="strat-dot" style="background:${escapeHtml(r.color)};"></span>
+              <strong>${escapeHtml(r.label)}</strong>
+            </span>
+          </td>
+          <td class="left muted">${escapeHtml(r.expTitle)}</td>
+          <td class="left">
+            ${r.status === "ended"
+              ? `<span class="badge badge-ended">Ended</span>`
+              : `<span class="badge badge-live"><span class="dot"></span>Active</span>`}
+          </td>
+          <td class="left muted">${escapeHtml(r.expiry)}</td>
+          <td class="${pnlCls(r.latestPnl)}"><strong>${fmtINR(r.latestPnl)}</strong></td>
+          <td class="${pnlCls(r.peakPnl)}">${fmtINR(r.peakPnl)}</td>
+          <td class="${pnlCls(r.worstPnl)}">${fmtINR(r.worstPnl)}</td>
+          <td class="muted">${r.snapshots}</td>
+          <td class="left muted">${escapeHtml(r.note)}</td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll("[data-lb-exp]").forEach((tr) => {
+        tr.addEventListener("click", () => selectExperiment(tr.dataset.lbExp, true));
+      });
+    }
+
+    function updateGlobalHeader() {
+      // Pick the freshest snapshot across all loaded experiments for global Nifty spot
+      let newest = null;
+      state.items.forEach((exp) => {
+        if (!exp.latestTs || exp.latestSpot == null) return;
+        if (!newest || exp.latestTs > newest.ts) {
+          newest = { ts: exp.latestTs, spot: exp.latestSpot };
+        }
+      });
+
+      if (newest) {
+        document.getElementById("global-spot").textContent = fmtSpot(newest.spot);
+        document.getElementById("global-ts").textContent = `as of ${fmtShortTime(newest.ts)} IST`;
       }
-    }, 60000);
+      if (state.config) {
+        document.getElementById("hub-title").textContent = state.config.title || "MyTrade Tracker Hub";
+        document.getElementById("hub-subtitle").textContent = state.config.subtitle || "";
+      }
+    }
 
+    function showError(msg) {
+      const el = document.getElementById("error-banner");
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+      } else {
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+    }
+
+    async function loadAll() {
+      try {
+        const res = await fetch(`./experiments.json?_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status} loading experiments.json`);
+        state.config = await res.json();
+      } catch (err) {
+        showError(`Failed to load experiments.json (${err.message}). If viewing locally, run: python3 -m http.server 8000`);
+        return;
+      }
+
+      const exps = state.config.experiments || [];
+      const results = await Promise.allSettled(
+        exps.map(async (exp) => {
+          const r = await fetch(`${exp.csv}?_=${Date.now()}`, { cache: "no-store" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return parseCSV(await r.text());
+        })
+      );
+
+      state.items = exps.map((exp, i) => {
+        const res = results[i];
+        if (res.status === "fulfilled") {
+          return enrichExperiment(exp, res.value, null);
+        }
+        return enrichExperiment(exp, [], res.reason?.message || "Load error");
+      });
+
+      // Default selection: first active experiment (or first item)
+      if (!state.selectedId || !state.items.some((e) => e.id === state.selectedId)) {
+        const firstActive = state.items.find((e) => e.status === "active");
+        state.selectedId = (firstActive || state.items[0] || {}).id || null;
+      }
+
+      showError(null);
+      updateGlobalHeader();
+      renderKPIs();
+      renderCategoryFilters();
+      renderCards();
+      renderInspector();
+      renderLeaderboard();
+    }
+
+    function wireEvents() {
+      document.querySelectorAll("#status-filters [data-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.statusFilter = btn.dataset.status;
+          document.querySelectorAll("#status-filters [data-status]").forEach((b) =>
+            b.classList.toggle("active", b.dataset.status === state.statusFilter)
+          );
+          renderCards();
+        });
+      });
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderCards();
+      });
+
+      document.querySelectorAll("#inspector-tabs .tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.inspectorTab = btn.dataset.tab;
+          renderInspector();
+        });
+      });
+
+      document.getElementById("toggle-rows-btn").addEventListener("click", () => {
+        state.showAllRows = !state.showAllRows;
+        renderInspector();
+      });
+
+      document.querySelectorAll("th.sortable").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+          } else {
+            state.sortKey = key;
+            state.sortDir = key === "label" || key === "expTitle" || key === "status" || key === "expiry" ? "asc" : "desc";
+          }
+          renderLeaderboard();
+        });
+      });
+
+      document.getElementById("refresh-btn").addEventListener("click", () => loadAll());
+
+      const autoCb = document.getElementById("auto-refresh");
+      const syncTimer = () => {
+        if (state.refreshTimer) {
+          clearInterval(state.refreshTimer);
+          state.refreshTimer = null;
+        }
+        if (autoCb.checked) {
+          state.refreshTimer = setInterval(loadAll, 60000);
+        }
+      };
+      autoCb.addEventListener("change", syncTimer);
+      syncTimer();
+    }
+
+    wireEvents();
     loadAll();
   </script>
 </body>

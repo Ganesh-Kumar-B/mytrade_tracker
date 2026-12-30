@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyTrade Tracker — NIFTY 29 DEC 26 Paper Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #161f31;
+      --border: #1f2a3d;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --violet: #a78bfa;
+      --indigo: #818cf8;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .pill-paper {
+      color: var(--sky);
+      background: var(--sky-bg);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .pill-leader {
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .pill-watch {
+      color: var(--amber);
+      background: var(--amber-bg);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-alert {
+      color: var(--rose);
+      background: var(--rose-bg);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .spot-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .spot-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .spot-val { font-size: 1.15rem; font-weight: 700; }
+    .spot-chg { font-size: 0.8rem; font-weight: 600; }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover { background: #1e293b; border-color: #334155; }
+    button.active { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.45); color: var(--sky); }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .banner-error {
+      display: none;
+      background: var(--rose-bg);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.15s;
+      cursor: pointer;
+    }
+
+    .card:hover { border-color: #334155; }
+    .card.is-leader { border-color: rgba(16, 185, 129, 0.45); }
+    .card.is-selected { box-shadow: 0 0 0 1px var(--sky); border-color: var(--sky); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .strategy-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .strategy-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .pnl-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .pos { color: var(--emerald); }
+    .neg { color: var(--rose); }
+    .neu { color: var(--muted); }
+
+    .card-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      width: 100%;
+    }
+
+    .legs-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .legs-meta strong { color: var(--text); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 680px;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child,
+    th.left, td.left { text-align: left; }
+
+    thead th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      position: sticky;
+      top: 0;
+    }
+
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    footer a { color: var(--sky); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      body { padding: 14px 10px 36px; }
+      .chart-wrap { height: 260px; }
+      .pnl-val { font-size: 1.28rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-row">
+          <a href="./" class="pill" style="text-decoration:none; background: var(--sky-bg); color: var(--sky); border: 1px solid rgba(56,189,248,0.35);">← All Experiments Hub</a>
+          <h1>MyTrade Tracker</h1>
+          <span class="pill">NIFTY 29 DEC 26</span>
+          <span class="pill pill-paper">ENDED · ARCHIVE</span>
+        </div>
+        <div class="subtitle" id="last-updated">Loading snapshots from repository...</div>
+      </div>
+
+      <div class="header-meta">
+        <div class="spot-box">
+          <span class="spot-label">Spot</span>
+          <span class="spot-val tabular" id="spot-val">—</span>
+          <span class="spot-chg tabular" id="spot-chg"></span>
+        </div>
+        <label class="toggle-label">
+          <input type="checkbox" id="auto-refresh" checked />
+          Auto 60s
+        </label>
+        <button id="refresh-btn" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <div class="banner-error" id="error-banner"></div>
+
+    <section class="cards-grid" id="cards-grid"></section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title" id="chart-title">Net P&amp;L Over Time (IST)</div>
+        <div class="tab-group">
+          <button type="button" class="chart-tab active" data-tab="pnl">Net P&amp;L Curve</button>
+          <button type="button" class="chart-tab" data-tab="spot">Nifty 50 Spot</button>
+          <button type="button" class="chart-tab" data-tab="payoff">Expiry Payoff</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="main-chart"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title" id="legs-title">Strategy Legs — Click a card above or select below</div>
+        <div class="tab-group" id="strategy-tabs"></div>
+      </div>
+      <div class="legs-meta" id="legs-meta"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">Leg</th>
+              <th>Side</th>
+              <th>Qty</th>
+              <th>Strike</th>
+              <th>Entry LTP</th>
+              <th>Latest LTP</th>
+              <th>Leg P&amp;L (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="legs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title" id="log-title">Snapshot Log (summary_log.csv)</div>
+        <div class="tab-group">
+          <button type="button" id="toggle-rows-btn">Show all rows</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">Timestamp (IST)</th>
+              <th>Spot</th>
+              <th>citadel_25200</th>
+              <th>citadel_25300</th>
+              <th>citadel_25400</th>
+              <th>iron_condor_25300</th>
+              <th>bear_put_spread_25300</th>
+              <th class="left">Leader</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Read-only Upstox v2 LTP snapshots · Lot size 65 · Strictly educational paper trading (no live orders) ·
+      <a href="https://github.com/Ganesh-Kumar-B/mytrade_tracker" target="_blank" rel="noopener">GitHub Repo</a>
+    </footer>
+  </div>
+
+  <script>
+    const STRATEGIES = [
+      {
+        id: "citadel_25200",
+        label: "Citadel 25200",
+        subtitle: "5-leg Put Citadel · Primary watch",
+        primary: true,
+        color: "#f59e0b",
+        charges: 128,
+        entryFile: "logs/citadel_25200_entry.json",
+        logFile: "logs/citadel_25200_log.csv",
+        upsideStop: 25225,
+        downsideStop: 24780,
+        peak: 24900,
+        legs: [
+          { id: "ce_25250_buy", label: "25250 CE", strike: 25250, type: "CE", qty: 65 },
+          { id: "pe_25050_buy", label: "25050 PE", strike: 25050, type: "PE", qty: 65 },
+          { id: "pe_24700_buy", label: "24700 PE", strike: 24700, type: "PE", qty: 65 },
+          { id: "ce_25200_sell", label: "25200 CE", strike: 25200, type: "CE", qty: -65 },
+          { id: "pe_24900_sell", label: "24900 PE", strike: 24900, type: "PE", qty: -130 },
+        ],
+      },
+      {
+        id: "citadel_25300",
+        label: "Citadel 25300",
+        subtitle: "5-leg Put Citadel · −100 shift",
+        primary: false,
+        color: "#a78bfa",
+        charges: 128,
+        entryFile: "logs/citadel_25300_entry.json",
+        logFile: "logs/citadel_25300_log.csv",
+        upsideStop: 25325,
+        downsideStop: 24880,
+        peak: 25000,
+        legs: [
+          { id: "ce_25350_buy", label: "25350 CE", strike: 25350, type: "CE", qty: 65 },
+          { id: "pe_25150_buy", label: "25150 PE", strike: 25150, type: "PE", qty: 65 },
+          { id: "pe_24800_buy", label: "24800 PE", strike: 24800, type: "PE", qty: 65 },
+          { id: "ce_25300_sell", label: "25300 CE", strike: 25300, type: "CE", qty: -65 },
+          { id: "pe_25000_sell", label: "25000 PE", strike: 25000, type: "PE", qty: -130 },
+        ],
+      },
+      {
+        id: "citadel_25400",
+        label: "Citadel 25400",
+        subtitle: "5-leg Put Citadel · Original",
+        primary: false,
+        color: "#38bdf8",
+        charges: 128,
+        entryFile: "entry_prices.json",
+        logFile: "citadel_paper_log.csv",
+        upsideStop: 25425,
+        downsideStop: 24980,
+        peak: 25100,
+        legs: [
+          { id: "ce_25450_buy", label: "25450 CE", strike: 25450, type: "CE", qty: 65 },
+          { id: "pe_25250_buy", label: "25250 PE", strike: 25250, type: "PE", qty: 65 },
+          { id: "pe_24900_buy", label: "24900 PE", strike: 24900, type: "PE", qty: 65 },
+          { id: "ce_25400_sell", label: "25400 CE", strike: 25400, type: "CE", qty: -65 },
+          { id: "pe_25100_sell", label: "25100 PE", strike: 25100, type: "PE", qty: -130 },
+        ],
+      },
+      {
+        id: "iron_condor_25300",
+        label: "Iron Condor 25300",
+        subtitle: "25200 PE / 25400 CE short",
+        primary: false,
+        color: "#10b981",
+        charges: 103,
+        entryFile: "logs/iron_condor_25300_entry.json",
+        logFile: "logs/iron_condor_25300_log.csv",
+        upsideStop: 25425,
+        downsideStop: 25175,
+        rangeLow: 25200,
+        rangeHigh: 25400,
+        legs: [
+          { id: "ce_25400_sell", label: "25400 CE", strike: 25400, type: "CE", qty: -65 },
+          { id: "ce_25500_buy", label: "25500 CE", strike: 25500, type: "CE", qty: 65 },
+          { id: "pe_25200_sell", label: "25200 PE", strike: 25200, type: "PE", qty: -65 },
+          { id: "pe_25100_buy", label: "25100 PE", strike: 25100, type: "PE", qty: 65 },
+        ],
+      },
+      {
+        id: "bear_put_spread_25300",
+        label: "Bear Put Spread 25300",
+        subtitle: "25300 PE / 25100 PE",
+        primary: false,
+        color: "#f43f5e",
+        charges: 52,
+        entryFile: "logs/bear_put_spread_25300_entry.json",
+        logFile: "logs/bear_put_spread_25300_log.csv",
+        upsideStop: 25350,
+        targetLow: 25100,
+        legs: [
+          { id: "pe_25300_buy", label: "25300 PE", strike: 25300, type: "PE", qty: 65 },
+          { id: "pe_25100_sell", label: "25100 PE", strike: 25100, type: "PE", qty: -65 },
+        ],
+      },
+    ];
+
+    let state = {
+      summaryRows: [],
+      entries: {},
+      strategyLogs: {},
+      selectedStrategy: "citadel_25200",
+      activeTab: "pnl",
+      showAllRows: false,
+      chart: null,
+    };
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map((h) => h.trim());
+      return lines.slice(1).map((line) => {
+        const vals = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => {
+          obj[h] = (vals[i] ?? "").trim();
+        });
+        return obj;
+      });
+    }
+
+    function fmtInr(val, showSign = true) {
+      if (!Number.isFinite(val)) return "—";
+      const sign = showSign ? (val > 0 ? "+" : val < 0 ? "−" : "") : (val < 0 ? "−" : "");
+      return `${sign}₹${Math.abs(val).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function fmtSpot(val) {
+      if (!Number.isFinite(val)) return "—";
+      return val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtShortTime(iso) {
+      if (!iso) return "";
+      const [datePart, timePart] = iso.split("T");
+      const mmdd = datePart ? datePart.slice(5) : "";
+      const hhmm = timePart ? timePart.slice(0, 5) : "";
+      return `${mmdd} ${hhmm}`;
+    }
+
+    function fmtDisplayTime(iso) {
+      if (!iso) return "—";
+      const [datePart, timePart] = iso.split("T");
+      const hhmmss = timePart ? timePart.slice(0, 8) : "";
+      return `${datePart} ${hhmmss}`;
+    }
+
+    function pnlClass(val) {
+      if (val > 0) return "pos";
+      if (val < 0) return "neg";
+      return "neu";
+    }
+
+    function statusBadge(note) {
+      if (!note) return { cls: "pill", text: "OK" };
+      if (note.includes("ALERT")) return { cls: "pill pill-alert", text: note.replace("ALERT: ", "") };
+      if (note.includes("TARGET HIT")) return { cls: "pill pill-leader", text: note };
+      if (note.includes("IN RANGE")) return { cls: "pill pill-leader", text: "IN RANGE" };
+      if (note.includes("NEAR TENT PEAK")) return { cls: "pill pill-leader", text: note };
+      if (note.includes("ENTRY")) return { cls: "pill pill-paper", text: "ENTRY" };
+      return { cls: "pill", text: note };
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("error-banner");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function clearError() {
+      const el = document.getElementById("error-banner");
+      el.style.display = "none";
+    }
+
+    async function fetchJson(path, bust) {
+      const resp = await fetch(`${path}?t=${bust}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${path}`);
+      return resp.json();
+    }
+
+    async function fetchText(path, bust) {
+      const resp = await fetch(`${path}?t=${bust}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${path}`);
+      return resp.text();
+    }
+
+    async function loadAll() {
+      const bust = Date.now();
+      try {
+        clearError();
+        const summaryText = await fetchText("summary_log.csv", bust);
+        state.summaryRows = parseCsv(summaryText);
+
+        await Promise.all(
+          STRATEGIES.map(async (s) => {
+            try {
+              const [entry, logText] = await Promise.all([
+                fetchJson(s.entryFile, bust),
+                fetchText(s.logFile, bust),
+              ]);
+              state.entries[s.id] = entry;
+              state.strategyLogs[s.id] = parseCsv(logText);
+            } catch (e) {
+              console.warn(`Optional load warning for ${s.id}:`, e);
+            }
+          })
+        );
+
+        renderAll();
+      } catch (err) {
+        const hint = window.location.protocol === "file:"
+          ? " (Opened via file:// — run `python -m http.server 8000` locally or view on GitHub Pages.)"
+          : "";
+        showError(`Could not load summary_log.csv: ${err.message}${hint}`);
+      }
+    }
+
+    function renderHeader() {
+      const rows = state.summaryRows;
+      if (!rows.length) return;
+      const first = rows[0];
+      const latest = rows[rows.length - 1];
+      const entrySpot = parseFloat(first.spot);
+      const currSpot = parseFloat(latest.spot);
+      const diff = currSpot - entrySpot;
+      const pct = entrySpot ? (diff / entrySpot) * 100 : 0;
+
+      document.getElementById("spot-val").textContent = fmtSpot(currSpot);
+      const chgEl = document.getElementById("spot-chg");
+      chgEl.textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(2)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+      chgEl.className = `spot-chg tabular ${pnlClass(diff)}`;
+
+      document.getElementById("last-updated").textContent =
+        `Last snapshot: ${fmtDisplayTime(latest.timestamp_ist)} IST · Entry Spot: ${fmtSpot(entrySpot)} · ${rows.length} snapshots`;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cards-grid");
+      const rows = state.summaryRows;
+      if (!rows.length) {
+        grid.innerHTML = "";
+        return;
+      }
+      const latest = rows[rows.length - 1];
+      let bestId = null;
+      let bestNet = -Infinity;
+      STRATEGIES.forEach((s) => {
+        const v = parseFloat(latest[`${s.id}_net`]);
+        if (Number.isFinite(v) && v > bestNet) {
+          bestNet = v;
+          bestId = s.id;
+        }
+      });
+
+      grid.innerHTML = STRATEGIES.map((s) => {
+        const gross = parseFloat(latest[`${s.id}_gross`]);
+        const net = parseFloat(latest[`${s.id}_net`]);
+        const note = latest[`${s.id}_note`] || "";
+        const badge = statusBadge(note);
+        const nets = rows.map((r) => parseFloat(r[`${s.id}_net`])).filter(Number.isFinite);
+        const high = Math.max(...nets);
+        const low = Math.min(...nets);
+        const isLeader = s.id === bestId;
+        const isSelected = s.id === state.selectedStrategy;
+
+        return `
+          <div class="card ${isLeader ? "is-leader" : ""} ${isSelected ? "is-selected" : ""}" data-strategy="${s.id}">
+            <div class="card-top">
+              <div>
+                <div class="strategy-name">
+                  <span class="swatch" style="background:${s.color}"></span>
+                  ${s.label}
+                </div>
+                <div class="strategy-sub">${s.subtitle}</div>
+              </div>
+              <span class="${isLeader ? "pill pill-leader" : s.primary ? "pill pill-watch" : "pill"}">
+                ${isLeader ? "LEADER" : s.primary ? "WATCH" : `₹${s.charges}`}
+              </span>
+            </div>
+            <div class="pnl-val tabular ${pnlClass(net)}">${fmtInr(net)}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span class="${badge.cls}">${badge.text}</span>
+              <span class="strategy-sub tabular">Gross ${fmtInr(gross)}</span>
+            </div>
+            <div class="card-stats tabular">
+              <span>Hi: <strong class="${pnlClass(high)}">${fmtInr(high)}</strong></span>
+              <span>Lo: <strong class="${pnlClass(low)}">${fmtInr(low)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.selectedStrategy = card.dataset.strategy;
+          renderCards();
+          renderStrategyTabs();
+          renderLegs();
+        });
+      });
+    }
+
+    function renderStrategyTabs() {
+      const wrap = document.getElementById("strategy-tabs");
+      wrap.innerHTML = STRATEGIES.map(
+        (s) => `<button type="button" class="${s.id === state.selectedStrategy ? "active" : ""}" data-strategy="${s.id}">${s.label}</button>`
+      ).join("");
+      wrap.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedStrategy = btn.dataset.strategy;
+          renderCards();
+          renderStrategyTabs();
+          renderLegs();
+        });
+      });
+    }
+
+    function renderLegs() {
+      const s = STRATEGIES.find((x) => x.id === state.selectedStrategy) || STRATEGIES[0];
+      const entry = state.entries[s.id];
+      const logs = state.strategyLogs[s.id] || [];
+      const latestLog = logs.length ? logs[logs.length - 1] : null;
+      document.getElementById("legs-title").textContent = `Strategy Legs — ${s.label} (${s.id})`;
+
+      const metaEl = document.getElementById("legs-meta");
+      const tbody = document.getElementById("legs-tbody");
+
+      if (!entry) {
+        metaEl.innerHTML = `<span>Entry file <code>${s.entryFile}</code> not loaded.</span>`;
+        tbody.innerHTML = "";
+        return;
+      }
+
+      let netCash = 0;
+      let totalGross = 0;
+      const rowsHtml = s.legs.map((leg) => {
+        const entryLtp = parseFloat(entry.legs[leg.id]);
+        const latestLtp = latestLog ? parseFloat(latestLog[leg.id]) : NaN;
+        const legPnl = Number.isFinite(latestLtp) ? (latestLtp - entryLtp) * leg.qty : NaN;
+        netCash += -leg.qty * entryLtp;
+        if (Number.isFinite(legPnl)) totalGross += legPnl;
+        const side = leg.qty > 0 ? "BUY" : "SELL";
+        const sideCls = leg.qty > 0 ? "pos" : "neg";
+        return `
+          <tr>
+            <td class="left"><strong>${leg.label}</strong></td>
+            <td class="${sideCls}"><strong>${side}</strong></td>
+            <td class="tabular">${Math.abs(leg.qty)}</td>
+            <td class="tabular">${leg.strike}</td>
+            <td class="tabular">₹${Number.isFinite(entryLtp) ? entryLtp.toFixed(2) : "—"}</td>
+            <td class="tabular">₹${Number.isFinite(latestLtp) ? latestLtp.toFixed(2) : "—"}</td>
+            <td class="tabular ${pnlClass(legPnl)}"><strong>${fmtInr(legPnl)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      const cashTag = netCash >= 0 ? "Credit" : "Debit";
+      const totalNet = totalGross - s.charges;
+      const stopParts = [];
+      if (s.upsideStop) stopParts.push(`Upside Stop: <strong>≥ ${s.upsideStop.toLocaleString("en-IN")}</strong>`);
+      if (s.downsideStop) stopParts.push(`Downside Stop: <strong>≤ ${s.downsideStop.toLocaleString("en-IN")}</strong>`);
+      if (s.peak) stopParts.push(`Tent Peak: <strong>${s.peak.toLocaleString("en-IN")}</strong>`);
+      if (s.rangeLow && s.rangeHigh) stopParts.push(`Range: <strong>${s.rangeLow}–${s.rangeHigh}</strong>`);
+      if (s.targetLow) stopParts.push(`Target: <strong>≤ ${s.targetLow.toLocaleString("en-IN")}</strong>`);
+
+      metaEl.innerHTML = `
+        <span>Entry: <strong>${fmtDisplayTime(entry.timestamp_ist)} IST</strong> @ Spot <strong>${fmtSpot(entry.spot)}</strong></span>
+        <span>Net ${cashTag}: <strong>${fmtInr(netCash, false)}</strong></span>
+        <span>Charges: <strong>₹${s.charges}</strong></span>
+        <span>Latest Net: <strong class="${pnlClass(totalNet)}">${fmtInr(totalNet)}</strong></span>
+        ${stopParts.join(" · ")}
+      `;
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function renderLogTable() {
+      const rows = [...state.summaryRows].reverse();
+      const shown = state.showAllRows ? rows : rows.slice(0, 15);
+      document.getElementById("log-title").textContent =
+        `Snapshot Log (showing ${shown.length} of ${rows.length} rows)`;
+      document.getElementById("toggle-rows-btn").textContent =
+        state.showAllRows ? "Show latest 15" : `Show all ${rows.length} rows`;
+
+      const tbody = document.getElementById("log-tbody");
+      tbody.innerHTML = shown.map((r) => {
+        const cols = ["citadel_25200", "citadel_25300", "citadel_25400", "iron_condor_25300", "bear_put_spread_25300"]
+          .map((id) => {
+            const v = parseFloat(r[`${id}_net`]);
+            return `<td class="tabular ${pnlClass(v)}">${fmtInr(v)}</td>`;
+          })
+          .join("");
+        return `
+          <tr>
+            <td class="left tabular">${fmtDisplayTime(r.timestamp_ist)}</td>
+            <td class="tabular">${fmtSpot(parseFloat(r.spot))}</td>
+            ${cols}
+            <td class="left">${r.best_strategy || ""}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function computePayoff(strategy, entry, spot) {
+      let pnl = 0;
+      for (const leg of strategy.legs) {
+        const entryPrice = parseFloat(entry.legs[leg.id]);
+        const intrinsic = leg.type === "CE"
+          ? Math.max(0, spot - leg.strike)
+          : Math.max(0, leg.strike - spot);
+        pnl += (intrinsic - entryPrice) * leg.qty;
+      }
+      return pnl - strategy.charges;
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById("main-chart");
+      const titleEl = document.getElementById("chart-title");
+      const rows = state.summaryRows;
+      if (!rows.length) return;
+
+      if (state.chart) {
+        state.chart.destroy();
+        state.chart = null;
+      }
+
+      const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: {
+            labels: { color: "#cbd5e1", boxWidth: 12, font: { size: 11 } },
+          },
+          tooltip: {
+            backgroundColor: "#0f172a",
+            borderColor: "#334155",
+            borderWidth: 1,
+            titleColor: "#f8fafc",
+            bodyColor: "#e2e8f0",
+            padding: 10,
+          },
+        },
+        scales: {
+          x: {
+            ticks: { color: "#94a3b8", maxRotation: 0, autoSkipPadding: 18, font: { size: 11 } },
+            grid: { color: "rgba(148, 163, 184, 0.08)" },
+          },
+          y: {
+            ticks: { color: "#94a3b8", font: { size: 11 } },
+            grid: { color: "rgba(148, 163, 184, 0.1)" },
+          },
+        },
+      };
+
+      if (state.activeTab === "pnl") {
+        titleEl.textContent = "Net P&L Over Time (IST, net of entry charges)";
+        const labels = rows.map((r) => fmtShortTime(r.timestamp_ist));
+        const datasets = STRATEGIES.map((s) => ({
+          label: s.label,
+          data: rows.map((r) => parseFloat(r[`${s.id}_net`])),
+          borderColor: s.color,
+          backgroundColor: s.color,
+          borderWidth: s.primary ? 2.6 : 1.9,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.18,
+        }));
+        datasets.push({
+          label: "Breakeven (₹0)",
+          data: labels.map(() => 0),
+          borderColor: "rgba(148, 163, 184, 0.4)",
+          borderDash: [5, 5],
+          borderWidth: 1,
+          pointRadius: 0,
+          fill: false,
+        });
+        state.chart = new Chart(canvas, {
+          type: "line",
+          data: { labels, datasets },
+          options: {
+            ...commonOptions,
+            plugins: {
+              ...commonOptions.plugins,
+              tooltip: {
+                ...commonOptions.plugins.tooltip,
+                callbacks: {
+                  title: (items) => {
+                    const idx = items[0].dataIndex;
+                    return `${fmtDisplayTime(rows[idx].timestamp_ist)} IST · Spot ${fmtSpot(parseFloat(rows[idx].spot))}`;
+                  },
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtInr(ctx.parsed.y)}`,
+                },
+              },
+            },
+            scales: {
+              ...commonOptions.scales,
+              y: {
+                ...commonOptions.scales.y,
+                ticks: {
+                  ...commonOptions.scales.y.ticks,
+                  callback: (v) => `₹${Number(v).toLocaleString("en-IN")}`,
+                },
+              },
+            },
+          },
+        });
+      } else if (state.activeTab === "spot") {
+        titleEl.textContent = "Nifty 50 Spot Over Time (IST)";
+        const labels = rows.map((r) => fmtShortTime(r.timestamp_ist));
+        const entrySpot = parseFloat(rows[0].spot);
+        state.chart = new Chart(canvas, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "Nifty 50 Spot",
+                data: rows.map((r) => parseFloat(r.spot)),
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56, 189, 248, 0.12)",
+                fill: true,
+                borderWidth: 2.2,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+                tension: 0.15,
+              },
+              {
+                label: `Entry Spot (${entrySpot.toFixed(2)})`,
+                data: labels.map(() => entrySpot),
+                borderColor: "rgba(245, 158, 11, 0.55)",
+                borderDash: [5, 5],
+                borderWidth: 1.2,
+                pointRadius: 0,
+              },
+            ],
+          },
+          options: {
+            ...commonOptions,
+            plugins: {
+              ...commonOptions.plugins,
+              tooltip: {
+                ...commonOptions.plugins.tooltip,
+                callbacks: {
+                  title: (items) => `${fmtDisplayTime(rows[items[0].dataIndex].timestamp_ist)} IST`,
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtSpot(ctx.parsed.y)}`,
+                },
+              },
+            },
+          },
+        });
+      } else {
+        titleEl.textContent = "Expiry Payoff Curve (Net of Entry Charges, from locked entry LTPs)";
+        const spots = [];
+        for (let sp = 24700; sp <= 25600; sp += 10) spots.push(sp);
+        const currSpot = parseFloat(rows[rows.length - 1].spot);
+
+        const datasets = STRATEGIES.filter((s) => state.entries[s.id]).map((s) => ({
+          label: s.label,
+          data: spots.map((sp) => computePayoff(s, state.entries[s.id], sp)),
+          borderColor: s.color,
+          borderWidth: s.primary ? 2.6 : 1.9,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0,
+        }));
+        datasets.push({
+          label: "Breakeven (₹0)",
+          data: spots.map(() => 0),
+          borderColor: "rgba(148, 163, 184, 0.4)",
+          borderDash: [5, 5],
+          borderWidth: 1,
+          pointRadius: 0,
+        });
+
+        const verticalLinePlugin = {
+          id: "spotMarker",
+          afterDatasetsDraw(chart) {
+            const idx = spots.findIndex((sp) => sp >= currSpot);
+            if (idx < 0) return;
+            const x = chart.scales.x.getPixelForValue(idx);
+            const { top, bottom } = chart.chartArea;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = "#f8fafc";
+            ctx.lineWidth = 1.2;
+            ctx.moveTo(x, top);
+            ctx.lineTo(x, bottom);
+            ctx.stroke();
+            ctx.fillStyle = "#f8fafc";
+            ctx.font = "600 11px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`Spot ${Math.round(currSpot)}`, x, top + 12);
+            ctx.restore();
+          },
+        };
+
+        state.chart = new Chart(canvas, {
+          type: "line",
+          data: { labels: spots, datasets },
+          plugins: [verticalLinePlugin],
+          options: {
+            ...commonOptions,
+            plugins: {
+              ...commonOptions.plugins,
+              tooltip: {
+                ...commonOptions.plugins.tooltip,
+                callbacks: {
+                  title: (items) => `Expiry Spot: ${Number(items[0].label).toLocaleString("en-IN")}`,
+                  label: (ctx) => `${ctx.dataset.label}: ${fmtInr(ctx.parsed.y)}`,
+                },
+              },
+            },
+            scales: {
+              ...commonOptions.scales,
+              y: {
+                ...commonOptions.scales.y,
+                ticks: {
+                  ...commonOptions.scales.y.ticks,
+                  callback: (v) => `₹${Number(v).toLocaleString("en-IN")}`,
+                },
+              },
+            },
+          },
+        });
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderCards();
+      renderStrategyTabs();
+      renderLegs();
+      renderLogTable();
+      renderChart();
+    }
+
+    document.querySelectorAll(".chart-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chart-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTab = btn.dataset.tab;
+        renderChart();
+      });
+    });
+
+    document.getElementById("toggle-rows-btn").addEventListener("click", () => {
+      state.showAllRows = !state.showAllRows;
+      renderLogTable();
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", loadAll);
+
+    setInterval(() => {
+      if (document.getElementById("auto-refresh").checked) {
+        loadAll();
+      }
+    }, 60000);
+
+    loadAll();
+  </script>
+</body>
+</html>
