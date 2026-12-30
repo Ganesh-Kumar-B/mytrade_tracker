@@ -66,3 +66,16 @@ Persistent log of market observations, model-validation findings, and open resea
 ### Upcoming Expiry Slots (Append After Close)
 - **Expiry #2 — `NIFTY 05 JAN 27`:** *Pending (`Tue Jan 5, 2027, 15:35 IST`)*
 - **Expiry #3 — `NIFTY 12 JAN 27`:** *Pending*
+
+---
+
+## Historical India VIX Study (`2016-12-30 → 2026-12-29`, `2,449` Trading Days)
+Source: Yahoo Finance `^INDIAVIX` (30-day forward implied volatility).
+
+- **Latest close (`2026-12-29`):** **`13.10`** *(calm/low regime — near P30, below 10y median `14.74`)*
+- **10-Year Percentiles:** `P05 = 11.00`, `P25 = 12.70`, `Median = 14.74`, `P75 = 18.28`, `P90 = 22.49`, `P95 = 25.24`
+- **Extremes:** Min `9.15` (`2025-12-26`), Max `83.61` (`2020-03-24`); mean-reverts back into `12–18` after spikes (`2019` `28.7`, `2020` `83.6`, `2022` `32.0`, `2024` `26.8`, `2026` `27.9`).
+- **Weekday Pattern — Expiry-Day Crush Proof:**
+  - **10-Year Avg (mostly Thu expiry):** `Mon +3.15%`, `Tue −0.71%`, `Wed −0.35%`, **`Thu −1.07%` (biggest crush)**, `Fri −0.33%`.
+  - **Post-Sep 2025 (`n = 326`, after Nifty shifted to *Tuesday* expiry):** `Mon +2.74%` *(avg Close `14.43` — highest!)*, **`Tue −1.89%` *(avg Close `13.60` — biggest crush & lowest!)* **, `Wed −0.61%`, `Thu −0.16%`, `Fri +0.85%`.
+- **Takeaway for Strategy Selection:** When India VIX sits near `12–13` (like right now), **calendars/double calendars** historically have less IV-crush downside and more IV-spike upside than when VIX sits above `20`; conversely, credit spreads collect thinner premiums and carry spike risk. *(Historical tendencies only — not predictive guarantees.)*
