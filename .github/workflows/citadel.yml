@@ -93,6 +93,21 @@ jobs:
             fi
           fi
 
+      - name: Fetch and log 2026-12-30 double calendar validation snapshot (±150/±200/±250)
+        continue-on-error: true
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: |
+          if [ -f 2026-12-30/double_calendar_tracker.py ]; then
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              python 2026-12-30/double_calendar_tracker.py --once --dry-run
+            elif [ "${{ inputs.force }}" = "true" ]; then
+              python 2026-12-30/double_calendar_tracker.py --once --force
+            else
+              python 2026-12-30/double_calendar_tracker.py --once
+            fi
+          fi
+
       - name: Commit and push log files
         run: |
           git config user.name "github-actions[bot]"

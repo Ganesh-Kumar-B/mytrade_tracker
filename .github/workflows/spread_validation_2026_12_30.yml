@@ -43,6 +43,9 @@ jobs:
           if [ ! -f 2026-12-30/instrument_keys.json ]; then
             python 2026-12-30/spread_validation_tracker.py --find-keys
           fi
+          if [ ! -f 2026-12-30/double_calendar_keys.json ]; then
+            python 2026-12-30/double_calendar_tracker.py --find-keys
+          fi
 
       - name: Fetch and log Black-76 validation snapshot
         env:
@@ -54,6 +57,21 @@ jobs:
             python 2026-12-30/spread_validation_tracker.py --once --force
           else
             python 2026-12-30/spread_validation_tracker.py --once
+          fi
+
+      - name: Fetch and log 2026-12-30 double calendar validation snapshot (±150/±200/±250)
+        continue-on-error: true
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: |
+          if [ -f 2026-12-30/double_calendar_tracker.py ]; then
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              python 2026-12-30/double_calendar_tracker.py --once --dry-run
+            elif [ "${{ inputs.force }}" = "true" ]; then
+              python 2026-12-30/double_calendar_tracker.py --once --force
+            else
+              python 2026-12-30/double_calendar_tracker.py --once
+            fi
           fi
 
       - name: Commit and push 2026-12-30 logs

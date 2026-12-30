@@ -3,41 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Black-76 Validation — NIFTY 05 JAN 27 Bear Call Spreads</title>
+  <title>2026-12-30 Validation Lab — Bear Call Spreads &amp; Double Calendars</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #111827;
-      --surface-2: #161f31;
-      --border: #1f2a3d;
-      --text: #e5e7eb;
-      --muted: #94a3b8;
+      --bg: #080c14;
+      --surface: #0f1623;
+      --surface-2: #151e30;
+      --surface-3: #1b273d;
+      --border: #1e2a40;
+      --border-hi: #2d4060;
+      --text: #e8edf5;
+      --muted: #8ea0ba;
+      --dim: #64748b;
       --emerald: #10b981;
       --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-bd: rgba(16, 185, 129, 0.35);
       --rose: #f43f5e;
       --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-bd: rgba(244, 63, 94, 0.35);
       --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-bd: rgba(245, 158, 11, 0.35);
       --sky: #38bdf8;
       --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-bd: rgba(56, 189, 248, 0.35);
       --violet: #a78bfa;
-      --radius: 12px;
+      --violet-bg: rgba(167, 139, 250, 0.12);
+      --violet-bd: rgba(167, 139, 250, 0.35);
+      --radius: 13px;
+      --radius-sm: 9px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(1000px 450px at 10% -5%, rgba(56, 189, 248, 0.08), transparent 60%),
+        radial-gradient(900px 400px at 90% -10%, rgba(167, 139, 250, 0.07), transparent 55%),
+        var(--bg);
       color: var(--text);
       line-height: 1.45;
       min-height: 100vh;
-      padding: 20px 16px 48px;
+      padding: 20px 18px 54px;
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -45,6 +58,11 @@
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
+    .pos { color: var(--emerald); }
+    .neg { color: var(--rose); }
+    .warn { color: var(--amber); }
+    .sky { color: var(--sky); }
+    .muted { color: var(--muted); }
 
     header {
       display: flex;
@@ -56,28 +74,32 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand { display: flex; flex-direction: column; gap: 4px; }
-    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; flex-direction: column; gap: 5px; }
+    .brand-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 
-    h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    h1 { font-size: 1.38rem; font-weight: 750; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.84rem; }
 
-    .subtitle { color: var(--muted); font-size: 0.85rem; }
-
-    .pill {
-      font-size: 0.72rem;
-      font-weight: 600;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 650;
       padding: 3px 9px;
       border-radius: 999px;
-      background: var(--sky-bg);
-      color: var(--sky);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      text-decoration: none;
     }
 
-    .pill-amber {
-      background: var(--amber-bg);
-      color: var(--amber);
-      border-color: rgba(245, 158, 11, 0.3);
-    }
+    .badge-sky { background: var(--sky-bg); color: var(--sky); border-color: var(--sky-bd); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+    .badge-rose { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-bd); }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
 
     .meta-right {
       display: flex;
@@ -88,48 +110,79 @@
       color: var(--muted);
     }
 
+    a { color: var(--sky); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Tab Switcher */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+
+    .main-tab {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 650;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .main-tab:hover { color: var(--text); background: var(--surface-2); }
+
+    .main-tab.active {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border-color: var(--sky-bd);
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 18px; }
+    .tab-pane.active { display: flex; }
+
+    /* Cards */
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 13px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 15px 17px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .card-label {
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 650;
     }
 
     .card-value {
-      font-size: 1.5rem;
-      font-weight: 700;
+      font-size: 1.45rem;
+      font-weight: 750;
       letter-spacing: -0.02em;
     }
 
-    .card-sub { font-size: 0.8rem; color: var(--muted); }
+    .card-sub { font-size: 0.79rem; color: var(--muted); }
 
-    .pos { color: var(--emerald); }
-    .neg { color: var(--rose); }
-    .warn { color: var(--amber); }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
+    /* Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -148,68 +201,158 @@
       gap: 8px;
     }
 
-    .panel-title { font-size: 1rem; font-weight: 650; }
-    .panel-note { font-size: 0.8rem; color: var(--muted); }
+    .panel-title { font-size: 1.02rem; font-weight: 700; }
+    .panel-note { font-size: 0.79rem; color: var(--muted); }
 
-    .chart-wrap {
-      position: relative;
-      height: 320px;
-      width: 100%;
+    /* Interactive Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
     }
 
-    .chart-wrap-sm {
-      position: relative;
-      height: 260px;
-      width: 100%;
+    .ctrl-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-      white-space: nowrap;
-    }
-
-    th, td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-
-    th:first-child, td:first-child { text-align: left; }
-
-    th {
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 650;
       color: var(--muted);
-      font-weight: 600;
-      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      background: var(--surface-2);
     }
 
-    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    .ctrl-val { color: var(--sky); font-size: 0.84rem; text-transform: none; letter-spacing: 0; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-pill input { accent-color: #38bdf8; cursor: pointer; }
+    .swatch { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .preset-btn:hover { color: var(--text); border-color: var(--sky-bd); }
+
+    .chart-wrap { position: relative; height: 360px; width: 100%; }
+    .chart-wrap-md { position: relative; height: 310px; width: 100%; }
+    .chart-wrap-sm { position: relative; height: 250px; width: 100%; }
+
+    .info-banner {
+      display: none;
+      background: var(--amber-bg);
+      color: #fde68a;
+      border: 1px solid var(--amber-bd);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.83rem;
+    }
 
     .error-banner {
       display: none;
       background: var(--rose-bg);
       color: var(--rose);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      font-size: 0.88rem;
+      border: 1px solid var(--rose-bd);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.84rem;
     }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th.left, td.left { text-align: left; }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
 
     footer {
       text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.77rem;
+      color: var(--dim);
       padding-top: 8px;
     }
 
-    a { color: var(--sky); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    @media (max-width: 700px) {
+      body { padding: 14px 10px 42px; }
+      .chart-wrap { height: 290px; }
+      .chart-wrap-md { height: 250px; }
+      .meta-right { align-items: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -217,55 +360,58 @@
     <header>
       <div class="brand">
         <div class="brand-row">
-          <h1>Black-76 Validation Tracker</h1>
-          <span class="pill">NIFTY 05 JAN 27</span>
-          <span class="pill pill-amber">Base IV = 12.5% · r = 0</span>
+          <a href="../" class="badge badge-sky">← All Experiments Hub</a>
+          <h1>2026-12-30 Black-76 Validation Lab</h1>
+          <span class="badge badge-amber">NIFTY 05 / 12 JAN 27</span>
         </div>
         <div class="subtitle">
-          Live Actual vs. Black-76 Predicted Net P&amp;L — <code>50spread</code> (25550/25600 CE) &amp; <code>100spread</code> (25650/25750 CE) · Lot 65 · ₹115 RT charges
+          Live Actual vs. Pure Black-76 (<code>r = 0</code>) comparison — Bear Call Spreads (<code>50spread</code> &amp; <code>100spread</code>) + Double Calendars (<code>±150</code>, <code>±200</code>, <code>±250</code>)
         </div>
       </div>
       <div class="meta-right tabular">
         <div id="latest-spot">Spot: —</div>
-        <div id="latest-meta">Snapshots: — · T: —</div>
-        <div><a href="../">← All Experiments Hub</a></div>
+        <div id="latest-meta">Loading logs…</div>
+        <div>Lot Size: 65 · Paper Trading Only</div>
       </div>
     </header>
 
     <div id="error-banner" class="error-banner"></div>
 
-    <section class="cards tabular">
-      <div class="card">
-        <div class="card-label">50spread · Latest Actual P&amp;L</div>
-        <div class="card-value" id="s50-actual">—</div>
-        <div class="card-sub" id="s50-pred">Predicted: —</div>
-      </div>
-      <div class="card">
-        <div class="card-label">50spread · Mean Absolute Error</div>
-        <div class="card-value" id="s50-mae-inr">—</div>
-        <div class="card-sub" id="s50-mae-pts">— pts · Latest Err: —</div>
-      </div>
-      <div class="card">
-        <div class="card-label">100spread · Latest Actual P&amp;L</div>
-        <div class="card-value" id="s100-actual">—</div>
-        <div class="card-sub" id="s100-pred">Predicted: —</div>
-      </div>
-      <div class="card">
-        <div class="card-label">100spread · Mean Absolute Error</div>
-        <div class="card-value" id="s100-mae-inr">—</div>
-        <div class="card-sub" id="s100-mae-pts">— pts · Latest Err: —</div>
-      </div>
-    </section>
+    <nav class="main-tabs" role="tablist">
+      <button type="button" class="main-tab active" data-pane="spreads" id="btn-tab-spreads">
+        Bear Call Spreads (50 / 100)
+      </button>
+      <button type="button" class="main-tab" data-pane="calendars" id="btn-tab-calendars">
+        Double Calendars (±150 / ±200 / ±250)
+      </button>
+    </nav>
 
-    <section class="grid-2">
+    <!-- ==================== TAB 1: BEAR CALL SPREADS ==================== -->
+    <section class="tab-pane active" id="pane-spreads">
+      <div class="cards tabular">
+        <div class="card">
+          <div class="card-label">Latest Nifty 50 Spot</div>
+          <div class="card-value sky" id="sp-spot">—</div>
+          <div class="card-sub" id="sp-meta">T: — · Base IV = 12.5%</div>
+        </div>
+        <div class="card">
+          <div class="card-label">50spread · Actual vs Pred</div>
+          <div class="card-value" id="s50-actual">—</div>
+          <div class="card-sub" id="s50-sub">Pred: — · MAE: —</div>
+        </div>
+        <div class="card">
+          <div class="card-label">100spread · Actual vs Pred</div>
+          <div class="card-value" id="s100-actual">—</div>
+          <div class="card-sub" id="s100-sub">Pred: — · MAE: —</div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Actual vs. Predicted Net P&amp;L (₹)</div>
-          <div class="panel-note">Solid = Actual Market LTP · Dashed = Black-76 (12.5% IV, r = 0)</div>
+          <div class="panel-note">Solid = Actual Market LTP · Dashed = Black-76 (12.5% IV, r = 0) · ₹115 RT charges</div>
         </div>
-        <div class="chart-wrap">
-          <canvas id="pnlChart"></canvas>
-        </div>
+        <div class="chart-wrap-md"><canvas id="sp-pnl-chart"></canvas></div>
       </div>
 
       <div class="panel">
@@ -273,191 +419,352 @@
           <div class="panel-title">Prediction Error (₹) — Actual Minus Predicted</div>
           <div class="panel-note">Positive = market cheaper than model (better P&amp;L) · Negative = market pricier than model</div>
         </div>
-        <div class="chart-wrap-sm">
-          <canvas id="errChart"></canvas>
+        <div class="chart-wrap-sm"><canvas id="sp-err-chart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Snapshot Log (<code>summary_log.csv</code>)</div>
+          <div class="panel-note">Newest rows first · IST timestamps</div>
+        </div>
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th class="left">Timestamp (IST)</th>
+                <th>Spot</th>
+                <th>T (days)</th>
+                <th>50s Act / Pred (pts)</th>
+                <th>50s Act / Pred (₹)</th>
+                <th>50s Err (₹)</th>
+                <th>100s Act / Pred (pts)</th>
+                <th>100s Act / Pred (₹)</th>
+                <th>100s Err (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="sp-tbody"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Snapshot Log (<code>summary_log.csv</code>)</div>
-        <div class="panel-note">Newest rows first · IST timestamps</div>
+    <!-- ==================== TAB 2: DOUBLE CALENDARS ==================== -->
+    <section class="tab-pane" id="pane-calendars">
+      <div id="dc-pending-banner" class="info-banner"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Interactive Black-76 Payoff Plot (Spot vs. Net P&amp;L ₹)</div>
+          <div class="panel-note" id="dc-payoff-note">Client-side Black-76 (r = 0) · Short 05 JAN / Long 12 JAN · ₹230 RT charges · Live spot marker + actual dots</div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <span>Visible Widths</span>
+              <span class="ctrl-val">Around 25,100</span>
+            </div>
+            <div class="check-group">
+              <label class="chk-pill">
+                <input type="checkbox" id="chk-dc-150" checked />
+                <span class="swatch" style="background:#10b981;"></span>
+                dc_150 (±150)
+              </label>
+              <label class="chk-pill">
+                <input type="checkbox" id="chk-dc-200" checked />
+                <span class="swatch" style="background:#38bdf8;"></span>
+                dc_200 (±200)
+              </label>
+              <label class="chk-pill">
+                <input type="checkbox" id="chk-dc-250" checked />
+                <span class="swatch" style="background:#a78bfa;"></span>
+                dc_250 (±250)
+              </label>
+            </div>
+            <div class="muted" style="font-size:0.72rem;" id="dc-entry-note">Entry: pending Thu Dec 31 09:15+ IST</div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <span>Timeline (IST)</span>
+              <span class="ctrl-val tabular" id="timeline-label">—</span>
+            </div>
+            <input type="range" id="timeline-slider" min="0" max="126.25" step="0.25" value="0" />
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-preset="today">Today / Entry</button>
+              <button type="button" class="preset-btn" data-preset="fri">Fri Jan 1</button>
+              <button type="button" class="preset-btn" data-preset="mon">Mon 3:15 PM</button>
+              <button type="button" class="preset-btn" data-preset="exp">Tue Expiry</button>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-head">
+              <span>IV Shift (vs 13.5% Base)</span>
+              <span class="ctrl-val tabular" id="iv-label">0.0% (Eff. 13.5%)</span>
+            </div>
+            <input type="range" id="iv-slider" min="-3" max="3" step="0.1" value="0" />
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-iv="-1.5">−1.5% Crush</button>
+              <button type="button" class="preset-btn" data-iv="0">Flat 0%</button>
+              <button type="button" class="preset-btn" data-iv="1.5">+1.5% Spike</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-wrap"><canvas id="dc-payoff-chart"></canvas></div>
       </div>
-      <div class="table-wrap">
-        <table class="tabular">
-          <thead>
-            <tr>
-              <th>Timestamp (IST)</th>
-              <th>Spot</th>
-              <th>T (days)</th>
-              <th>50s Act / Pred (pts)</th>
-              <th>50s Act / Pred (₹)</th>
-              <th>50s Err (₹)</th>
-              <th>100s Act / Pred (pts)</th>
-              <th>100s Act / Pred (₹)</th>
-              <th>100s Err (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="log-tbody"></tbody>
-        </table>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Live P&amp;L Time-Series — Actual vs. Flat IV (13.5%) vs. −1.5% Crush (12.0%)</div>
+          <div class="panel-note">Solid = Actual · Dashed = Flat 13.5% · Dotted = −1.5% IV Crush (12.0%) · Toggle widths above</div>
+        </div>
+        <div class="chart-wrap-md"><canvas id="dc-ts-chart"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Double Calendar Summary</div>
+          <div class="panel-note">Entry Debit, Latest Actual vs. Predicted P&amp;L, Model Error (₹), and Center-Well Status</div>
+        </div>
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th class="left">Strategy</th>
+                <th class="left">Strikes (PE / CE)</th>
+                <th>Entry Debit (pts / ₹)</th>
+                <th>Actual Net (₹)</th>
+                <th>Flat IV Pred (₹)</th>
+                <th>−1.5% Crush (₹)</th>
+                <th>Model Error (₹)</th>
+                <th class="left">Well Status</th>
+              </tr>
+            </thead>
+            <tbody id="dc-summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Double Calendar Snapshot Log (<code>double_calendar_log.csv</code>)</div>
+          <div class="panel-note">Newest rows first · IST timestamps</div>
+        </div>
+        <div class="table-wrap">
+          <table class="tabular">
+            <thead>
+              <tr>
+                <th class="left">Timestamp (IST)</th>
+                <th>Spot</th>
+                <th>T_short (d)</th>
+                <th>±150 Act / Err (₹)</th>
+                <th>±200 Act / Err (₹)</th>
+                <th>±250 Act / Err (₹)</th>
+                <th class="left">±200 Well</th>
+              </tr>
+            </thead>
+            <tbody id="dc-log-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <footer>
-      Paper trading &amp; model validation only — no live orders. Reads <code>./summary_log.csv</code> directly (serve over HTTP or GitHub Pages).
+      Strictly paper trading &amp; model validation — no live orders. Reads <code>./summary_log.csv</code>, <code>./double_calendar_log.csv</code>, and <code>./double_calendar_entry.json</code> via relative paths.
     </footer>
   </div>
 
   <script>
-    const fmtINR = (val) => {
-      const sign = val >= 0 ? "+" : "−";
-      return `${sign}₹${Math.abs(val).toFixed(2)}`;
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const LOT_SIZE = 65;
+    const RT_DC = 230;
+    const BASE_IV_DC = 0.135;
+    const REF_SPOT = 25100;
+
+    // Key IST timestamps (converted cleanly via fixed +05:30 offset)
+    const START_MS = Date.parse("2026-12-31T09:15:00+05:30");
+    const SHORT_EXP_MS = Date.parse("2027-01-05T15:30:00+05:30");
+    const LONG_EXP_MS = Date.parse("2027-01-12T15:30:00+05:30");
+    const MAX_HOURS = (SHORT_EXP_MS - START_MS) / 3600000; // 126.25h
+
+    const DC_META = [
+      { id: "dc_150", label: "dc_150 (±150)", pe: 24950, ce: 25250, color: "#10b981", chkId: "chk-dc-150" },
+      { id: "dc_200", label: "dc_200 (±200)", pe: 24900, ce: 25300, color: "#38bdf8", chkId: "chk-dc-200" },
+      { id: "dc_250", label: "dc_250 (±250)", pe: 24850, ce: 25350, color: "#a78bfa", chkId: "chk-dc-250" },
+    ];
+
+    const state = {
+      spreadRows: [],
+      dcRows: [],
+      dcEntry: null,
+      charts: { spPnl: null, spErr: null, dcPayoff: null, dcTs: null },
+      latestSpotAny: null,
+      latestTsAny: null,
+      markerSpot: null,
     };
 
-    const fmtINRPlain = (val) => `₹${Math.abs(val).toFixed(2)}`;
+    // --- Pure JS Black-76 (r = 0) ---
+    function erf(x) {
+      // Abramowitz & Stegun 7.1.26 (max error ~1.5e-7)
+      const sign = x >= 0 ? 1 : -1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+      return sign * y;
+    }
 
-    const fmtSigned = (val, decimals = 2) => `${val >= 0 ? "+" : ""}${val.toFixed(decimals)}`;
+    const normCdf = (x) => 0.5 * (1 + erf(x / Math.SQRT2));
 
-    const fmtLabel = (iso) => {
-      // "2026-12-30T11:30:00+05:30" -> "Dec 30 11:30"
-      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
-      if (!m) return iso;
-      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      return `${months[Number(m[2]) - 1]} ${Number(m[3])} ${m[4]}:${m[5]}`;
+    function black76Price(F, K, T, iv, type) {
+      if (T <= 0 || iv <= 0 || F <= 0 || K <= 0) {
+        return type === "CE" ? Math.max(0, F - K) : Math.max(0, K - F);
+      }
+      const vst = iv * Math.sqrt(T);
+      const d1 = (Math.log(F / K) + 0.5 * iv * iv * T) / vst;
+      const d2 = d1 - vst;
+      if (type === "CE") return F * normCdf(d1) - K * normCdf(d2);
+      return K * normCdf(-d2) - F * normCdf(-d1);
+    }
+
+    function calendarDebitPts(spot, peK, ceK, tShortYrs, tLongYrs, iv) {
+      const peS = black76Price(spot, peK, tShortYrs, iv, "PE");
+      const peL = black76Price(spot, peK, tLongYrs, iv, "PE");
+      const ceS = black76Price(spot, ceK, tShortYrs, iv, "CE");
+      const ceL = black76Price(spot, ceK, tLongYrs, iv, "CE");
+      return (peL - peS) + (ceL - ceS);
+    }
+
+    // --- Formatting & CSV ---
+    const fmtINR = (v) => {
+      if (v == null || !Number.isFinite(v)) return "—";
+      const s = v >= 0 ? "+" : "−";
+      return `${s}₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
+    const fmtINRAbs = (v) => (v == null || !Number.isFinite(v) ? "—" : `₹${Math.abs(v).toFixed(2)}`);
+    const fmtSpot = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const fmtSigned = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`);
+    const pnlCls = (v) => (v == null || !Number.isFinite(v) ? "muted" : v >= 0 ? "pos" : "neg");
 
-    const colorClass = (val) => (val >= 0 ? "pos" : "neg");
+    function fmtLabel(iso) {
+      if (!iso) return "—";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return String(iso);
+      return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])} ${m[4]}:${m[5]}`;
+    }
+
+    function fmtMsIST(ms) {
+      const ist = new Date(ms + 5.5 * 3600000);
+      const mon = MONTHS[ist.getUTCMonth()];
+      const day = ist.getUTCDate();
+      const hh = String(ist.getUTCHours()).padStart(2, "0");
+      const mm = String(ist.getUTCMinutes()).padStart(2, "0");
+      return `${mon} ${day} ${hh}:${mm} IST`;
+    }
+
+    function parseNum(raw) {
+      if (raw == null) return null;
+      const t = String(raw).trim();
+      if (t === "") return null;
+      const n = Number(t);
+      return Number.isFinite(n) ? n : null;
+    }
 
     function parseCSV(text) {
-      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length < 2) return [];
       const headers = lines[0].split(",").map((h) => h.trim());
       return lines.slice(1).map((line) => {
         const cols = line.split(",");
         const obj = {};
         headers.forEach((h, i) => {
-          const raw = (cols[i] ?? "").trim();
-          obj[h] = h === "timestamp_ist" ? raw : parseFloat(raw);
+          obj[h] = (cols[i] ?? "").trim();
         });
         return obj;
       });
     }
 
     function avgAbs(rows, key) {
-      const vals = rows.map((r) => Math.abs(r[key])).filter((v) => Number.isFinite(v));
-      if (!vals.length) return 0;
+      const vals = rows.map((r) => parseNum(r[key])).filter((v) => v != null).map(Math.abs);
+      if (!vals.length) return null;
       return vals.reduce((a, b) => a + b, 0) / vals.length;
     }
 
-    function renderError(msg) {
+    function showError(msg) {
       const el = document.getElementById("error-banner");
       el.textContent = msg;
       el.style.display = "block";
     }
 
-    async function init() {
-      let rows;
-      try {
-        const res = await fetch(`./summary_log.csv?_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status} loading summary_log.csv`);
-        rows = parseCSV(await res.text());
-      } catch (err) {
-        renderError(`Could not load summary_log.csv (${err.message}). If opening locally, run: python3 -m http.server`);
-        return;
-      }
+    // --- Chart.js inline plugin for live vertical spot marker ---
+    const verticalSpotPlugin = {
+      id: "verticalSpotMarker",
+      afterDatasetsDraw(chart) {
+        const spot = chart.options.plugins?.verticalSpotMarker?.spot;
+        const labelText = chart.options.plugins?.verticalSpotMarker?.label;
+        if (spot == null || !Number.isFinite(spot)) return;
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales.x) return;
+        const x = scales.x.getPixelForValue(spot);
+        if (x < chartArea.left || x > chartArea.right) return;
 
-      if (!rows.length) {
-        renderError("summary_log.csv has no snapshot rows yet.");
-        return;
-      }
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.moveTo(x, chartArea.top);
+        ctx.lineTo(x, chartArea.bottom);
+        ctx.stroke();
 
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.textAlign = x > chartArea.right - 120 ? "right" : "left";
+        const tx = x > chartArea.right - 120 ? x - 6 : x + 6;
+        ctx.fillText(labelText || `Spot ${fmtSpot(spot)}`, tx, chartArea.top + 14);
+        ctx.restore();
+      },
+    };
+
+    // --- Tab 1: Bear Call Spreads ---
+    function renderSpreadsTab() {
+      const rows = state.spreadRows;
+      if (!rows.length) return;
       const last = rows[rows.length - 1];
       const labels = rows.map((r) => fmtLabel(r.timestamp_ist));
 
-      // Header meta
-      document.getElementById("latest-spot").textContent = `Spot: ${last.spot.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      document.getElementById("latest-meta").textContent = `Snapshots: ${rows.length} · T: ${last.T_days.toFixed(2)} days`;
+      const spot = parseNum(last.spot);
+      const tDays = parseNum(last.T_days);
+      document.getElementById("sp-spot").textContent = fmtSpot(spot);
+      document.getElementById("sp-meta").textContent = `T: ${tDays != null ? tDays.toFixed(2) : "—"} days · ${rows.length} snapshots · IV 12.5%`;
 
-      // Summary cards
-      const s50MaeInr = avgAbs(rows, "50spread_error_inr");
-      const s50MaePts = avgAbs(rows, "50spread_error_pts");
-      const s100MaeInr = avgAbs(rows, "100spread_error_inr");
-      const s100MaePts = avgAbs(rows, "100spread_error_pts");
-
-      const setCard = (prefix, actual, pred, maeInr, maePts, latestErrInr) => {
-        const actEl = document.getElementById(`${prefix}-actual`);
-        actEl.textContent = fmtINR(actual);
-        actEl.className = `card-value ${colorClass(actual)}`;
-        document.getElementById(`${prefix}-pred`).textContent = `Predicted: ${fmtINR(pred)}`;
-        document.getElementById(`${prefix}-mae-inr`).textContent = fmtINRPlain(maeInr);
-        document.getElementById(`${prefix}-mae-pts`).textContent = `${maePts.toFixed(2)} pts · Latest Err: ${fmtINR(latestErrInr)}`;
+      const setCard = (prefix, actKey, predKey, errKey, errPtsKey) => {
+        const act = parseNum(last[actKey]);
+        const pred = parseNum(last[predKey]);
+        const maeInr = avgAbs(rows, errKey);
+        const maePts = avgAbs(rows, errPtsKey);
+        const el = document.getElementById(`${prefix}-actual`);
+        el.textContent = fmtINR(act);
+        el.className = `card-value ${pnlCls(act)}`;
+        document.getElementById(`${prefix}-sub`).textContent =
+          `Pred: ${fmtINR(pred)} · MAE: ${fmtINRAbs(maeInr)} (${maePts != null ? maePts.toFixed(2) : "—"} pts)`;
       };
 
-      setCard(
-        "s50",
-        last["50spread_actual_net_pnl"],
-        last["50spread_pred_net_pnl"],
-        s50MaeInr,
-        s50MaePts,
-        last["50spread_error_inr"]
-      );
-      setCard(
-        "s100",
-        last["100spread_actual_net_pnl"],
-        last["100spread_pred_net_pnl"],
-        s100MaeInr,
-        s100MaePts,
-        last["100spread_error_inr"]
-      );
+      setCard("s50", "50spread_actual_net_pnl", "50spread_pred_net_pnl", "50spread_error_inr", "50spread_error_pts");
+      setCard("s100", "100spread_actual_net_pnl", "100spread_pred_net_pnl", "100spread_error_inr", "100spread_error_pts");
 
-      // Chart defaults
-      Chart.defaults.color = "#94a3b8";
-      Chart.defaults.borderColor = "#1f2a3d";
-      Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-
-      // Chart 1: Actual vs Predicted Net P&L
-      new Chart(document.getElementById("pnlChart"), {
+      if (state.charts.spPnl) state.charts.spPnl.destroy();
+      state.charts.spPnl = new Chart(document.getElementById("sp-pnl-chart"), {
         type: "line",
         data: {
           labels,
           datasets: [
-            {
-              label: "50spread Actual (₹)",
-              data: rows.map((r) => r["50spread_actual_net_pnl"]),
-              borderColor: "#10b981",
-              backgroundColor: "rgba(16, 185, 129, 0.12)",
-              borderWidth: 2.5,
-              tension: 0.2,
-              pointRadius: 3.5,
-            },
-            {
-              label: "50spread Black-76 Pred (₹)",
-              data: rows.map((r) => r["50spread_pred_net_pnl"]),
-              borderColor: "#6ee7b7",
-              borderDash: [6, 4],
-              borderWidth: 2,
-              tension: 0.2,
-              pointRadius: 2.5,
-            },
-            {
-              label: "100spread Actual (₹)",
-              data: rows.map((r) => r["100spread_actual_net_pnl"]),
-              borderColor: "#38bdf8",
-              backgroundColor: "rgba(56, 189, 248, 0.12)",
-              borderWidth: 2.5,
-              tension: 0.2,
-              pointRadius: 3.5,
-            },
-            {
-              label: "100spread Black-76 Pred (₹)",
-              data: rows.map((r) => r["100spread_pred_net_pnl"]),
-              borderColor: "#a78bfa",
-              borderDash: [6, 4],
-              borderWidth: 2,
-              tension: 0.2,
-              pointRadius: 2.5,
-            },
+            { label: "50spread Actual (₹)", data: rows.map((r) => parseNum(r["50spread_actual_net_pnl"])), borderColor: "#10b981", borderWidth: 2.5, tension: 0.2, pointRadius: 3 },
+            { label: "50spread Black-76 Pred (₹)", data: rows.map((r) => parseNum(r["50spread_pred_net_pnl"])), borderColor: "#6ee7b7", borderDash: [6, 4], borderWidth: 2, tension: 0.2, pointRadius: 2.2 },
+            { label: "100spread Actual (₹)", data: rows.map((r) => parseNum(r["100spread_actual_net_pnl"])), borderColor: "#38bdf8", borderWidth: 2.5, tension: 0.2, pointRadius: 3 },
+            { label: "100spread Black-76 Pred (₹)", data: rows.map((r) => parseNum(r["100spread_pred_net_pnl"])), borderColor: "#a78bfa", borderDash: [6, 4], borderWidth: 2, tension: 0.2, pointRadius: 2.2 },
           ],
         },
         options: {
@@ -465,45 +772,24 @@
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { position: "top", labels: { boxWidth: 14, padding: 14 } },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${fmtINR(ctx.parsed.y)}`,
-              },
-            },
+            legend: { position: "top", labels: { boxWidth: 13, padding: 12 } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
           },
           scales: {
-            y: {
-              ticks: { callback: (v) => `₹${v}` },
-              grid: { color: "rgba(31, 42, 61, 0.7)" },
-            },
-            x: { grid: { display: false } },
+            y: { ticks: { callback: (v) => `₹${v}` }, grid: { color: "rgba(30, 42, 64, 0.75)" } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
           },
         },
       });
 
-      // Chart 2: Prediction Error (INR)
-      new Chart(document.getElementById("errChart"), {
+      if (state.charts.spErr) state.charts.spErr.destroy();
+      state.charts.spErr = new Chart(document.getElementById("sp-err-chart"), {
         type: "bar",
         data: {
           labels,
           datasets: [
-            {
-              label: "50spread Error (₹)",
-              data: rows.map((r) => r["50spread_error_inr"]),
-              backgroundColor: "rgba(16, 185, 129, 0.65)",
-              borderColor: "#10b981",
-              borderWidth: 1,
-              borderRadius: 4,
-            },
-            {
-              label: "100spread Error (₹)",
-              data: rows.map((r) => r["100spread_error_inr"]),
-              backgroundColor: "rgba(56, 189, 248, 0.65)",
-              borderColor: "#38bdf8",
-              borderWidth: 1,
-              borderRadius: 4,
-            },
+            { label: "50spread Error (₹)", data: rows.map((r) => parseNum(r["50spread_error_inr"])), backgroundColor: "rgba(16, 185, 129, 0.65)", borderColor: "#10b981", borderWidth: 1, borderRadius: 4 },
+            { label: "100spread Error (₹)", data: rows.map((r) => parseNum(r["100spread_error_inr"])), backgroundColor: "rgba(56, 189, 248, 0.65)", borderColor: "#38bdf8", borderWidth: 1, borderRadius: 4 },
           ],
         },
         options: {
@@ -511,38 +797,440 @@
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { position: "top", labels: { boxWidth: 14, padding: 14 } },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${fmtINR(ctx.parsed.y)}`,
-              },
-            },
+            legend: { position: "top", labels: { boxWidth: 13, padding: 12 } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
           },
           scales: {
-            y: {
-              ticks: { callback: (v) => `₹${v}` },
-              grid: { color: "rgba(31, 42, 61, 0.7)" },
-            },
-            x: { grid: { display: false } },
+            y: { ticks: { callback: (v) => `₹${v}` }, grid: { color: "rgba(30, 42, 64, 0.75)" } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
           },
         },
       });
 
-      // Table (newest first)
-      const tbody = document.getElementById("log-tbody");
-      tbody.innerHTML = [...rows].reverse().map((r) => `
-        <tr>
-          <td>${fmtLabel(r.timestamp_ist)}</td>
-          <td>${r.spot.toFixed(2)}</td>
-          <td>${r.T_days.toFixed(3)}</td>
-          <td>${r["50spread_actual_pts"].toFixed(2)} / ${r["50spread_pred_pts"].toFixed(2)}</td>
-          <td><span class="${colorClass(r["50spread_actual_net_pnl"])}">${fmtINR(r["50spread_actual_net_pnl"])}</span> / ${fmtINR(r["50spread_pred_net_pnl"])}</td>
-          <td class="${colorClass(r["50spread_error_inr"])}">${fmtSigned(r["50spread_error_inr"])}</td>
-          <td>${r["100spread_actual_pts"].toFixed(2)} / ${r["100spread_pred_pts"].toFixed(2)}</td>
-          <td><span class="${colorClass(r["100spread_actual_net_pnl"])}">${fmtINR(r["100spread_actual_net_pnl"])}</span> / ${fmtINR(r["100spread_pred_net_pnl"])}</td>
-          <td class="${colorClass(r["100spread_error_inr"])}">${fmtSigned(r["100spread_error_inr"])}</td>
-        </tr>
-      `).join("");
+      document.getElementById("sp-tbody").innerHTML = [...rows].reverse().map((r) => {
+        const s50a = parseNum(r["50spread_actual_net_pnl"]);
+        const s50p = parseNum(r["50spread_pred_net_pnl"]);
+        const s50e = parseNum(r["50spread_error_inr"]);
+        const s100a = parseNum(r["100spread_actual_net_pnl"]);
+        const s100p = parseNum(r["100spread_pred_net_pnl"]);
+        const s100e = parseNum(r["100spread_error_inr"]);
+        return `
+          <tr>
+            <td class="left">${fmtLabel(r.timestamp_ist)}</td>
+            <td>${fmtSpot(parseNum(r.spot))}</td>
+            <td>${(parseNum(r.T_days) ?? 0).toFixed(3)}</td>
+            <td>${r["50spread_actual_pts"]} / ${r["50spread_pred_pts"]}</td>
+            <td><span class="${pnlCls(s50a)}">${fmtINR(s50a)}</span> / ${fmtINR(s50p)}</td>
+            <td class="${pnlCls(s50e)}">${fmtSigned(s50e)}</td>
+            <td>${r["100spread_actual_pts"]} / ${r["100spread_pred_pts"]}</td>
+            <td><span class="${pnlCls(s100a)}">${fmtINR(s100a)}</span> / ${fmtINR(s100p)}</td>
+            <td class="${pnlCls(s100e)}">${fmtSigned(s100e)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // --- Tab 2: Double Calendars ---
+    function getEntryContext() {
+      const initialized = state.dcEntry && state.dcEntry.initialized === true && state.dcEntry.strategies;
+      const entryMs = initialized && state.dcEntry.timestamp_ist ? Date.parse(state.dcEntry.timestamp_ist) : START_MS;
+      const entrySpot = initialized && state.dcEntry.spot != null ? Number(state.dcEntry.spot) : REF_SPOT;
+      const tShortEntry = Math.max(0, SHORT_EXP_MS - entryMs) / 86400000 / 365;
+      const tLongEntry = Math.max(0, LONG_EXP_MS - entryMs) / 86400000 / 365;
+
+      const debits = {};
+      DC_META.forEach((m) => {
+        if (initialized && state.dcEntry.strategies[m.id]?.entry_debit != null) {
+          debits[m.id] = Number(state.dcEntry.strategies[m.id].entry_debit);
+        } else {
+          // Illustrative Black-76 entry debit at 25,100 (IV 13.5%, r=0) until Thu Dec 31 09:15 IST capture
+          debits[m.id] = calendarDebitPts(entrySpot, m.pe, m.ce, tShortEntry, tLongEntry, BASE_IV_DC);
+        }
+      });
+
+      return { initialized, entryMs, entrySpot, debits };
+    }
+
+    function getCheckedDcIds() {
+      return new Set(DC_META.filter((m) => document.getElementById(m.chkId).checked).map((m) => m.id));
+    }
+
+    function renderDcPayoff() {
+      const sliderHours = parseFloat(document.getElementById("timeline-slider").value);
+      const ivShiftPct = parseFloat(document.getElementById("iv-slider").value);
+      const evalMs = Math.min(SHORT_EXP_MS, START_MS + sliderHours * 3600000);
+      const effIv = Math.max(0.02, BASE_IV_DC + ivShiftPct / 100);
+
+      const tShortDays = Math.max(0, SHORT_EXP_MS - evalMs) / 86400000;
+      const tLongDays = Math.max(0, LONG_EXP_MS - evalMs) / 86400000;
+      const tShortYrs = tShortDays / 365;
+      const tLongYrs = tLongDays / 365;
+
+      document.getElementById("timeline-label").textContent = `${fmtMsIST(evalMs)} (Ts=${tShortDays.toFixed(2)}d)`;
+      const shiftStr = `${ivShiftPct >= 0 ? "+" : ""}${ivShiftPct.toFixed(1)}%`;
+      document.getElementById("iv-label").textContent = `${shiftStr} (Eff. ${(effIv * 100).toFixed(1)}%)`;
+
+      const { initialized, debits, entrySpot } = getEntryContext();
+      const checked = getCheckedDcIds();
+
+      const lastDcRow = state.dcRows.length ? state.dcRows[state.dcRows.length - 1] : null;
+      const markerSpot = lastDcRow
+        ? parseNum(lastDcRow.spot)
+        : (state.spreadRows.length ? parseNum(state.spreadRows[state.spreadRows.length - 1].spot) : REF_SPOT);
+      const markerLabel = lastDcRow
+        ? `Live Spot ${fmtSpot(markerSpot)}`
+        : `Latest Spot ${fmtSpot(markerSpot)}`;
+
+      // Spot range 24,200 -> 26,000 in 25-pt increments (smooth tent corners)
+      const spots = [];
+      for (let s = 24200; s <= 26000; s += 25) spots.push(s);
+
+      const datasets = [];
+      DC_META.forEach((m) => {
+        if (!checked.has(m.id)) return;
+        const entryDebit = debits[m.id];
+        const curve = spots.map((s) => {
+          const val = calendarDebitPts(s, m.pe, m.ce, tShortYrs, tLongYrs, effIv);
+          return { x: s, y: (val - entryDebit) * LOT_SIZE - RT_DC };
+        });
+        datasets.push({
+          type: "line",
+          label: `${m.label} Model`,
+          data: curve,
+          borderColor: m.color,
+          backgroundColor: `${m.color}18`,
+          borderWidth: 2.4,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          tension: 0.12,
+        });
+
+        // Live actual P&L dot at latest logged Nifty Spot
+        if (lastDcRow) {
+          const livePnl = parseNum(lastDcRow[`${m.id}_actual_net_pnl`]);
+          const liveSpot = parseNum(lastDcRow.spot);
+          if (livePnl != null && liveSpot != null) {
+            datasets.push({
+              type: "scatter",
+              label: `${m.id} LIVE`,
+              data: [{ x: liveSpot, y: livePnl }],
+              backgroundColor: m.color,
+              borderColor: "#ffffff",
+              borderWidth: 2,
+              pointRadius: 7,
+              pointHoverRadius: 9,
+            });
+          }
+        }
+      });
+
+      // Zero reference line
+      datasets.push({
+        type: "line",
+        label: "Breakeven ₹0",
+        data: [{ x: 24200, y: 0 }, { x: 26000, y: 0 }],
+        borderColor: "rgba(148, 163, 184, 0.45)",
+        borderDash: [4, 4],
+        borderWidth: 1,
+        pointRadius: 0,
+        fill: false,
+      });
+
+      if (state.charts.dcPayoff) state.charts.dcPayoff.destroy();
+      state.charts.dcPayoff = new Chart(document.getElementById("dc-payoff-chart"), {
+        data: { datasets },
+        plugins: [verticalSpotPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 120 },
+          interaction: { mode: "nearest", axis: "x", intersect: false },
+          plugins: {
+            verticalSpotMarker: { spot: markerSpot, label: markerLabel },
+            legend: {
+              position: "top",
+              labels: {
+                boxWidth: 12,
+                padding: 12,
+                filter: (item) => item.text !== "Breakeven ₹0",
+              },
+            },
+            tooltip: {
+              callbacks: {
+                title: (items) => (items.length ? `Nifty Spot: ${fmtSpot(items[0].parsed.x)}` : ""),
+                label: (c) => {
+                  if (c.dataset.label === "Breakeven ₹0") return null;
+                  return `${c.dataset.label}: ${fmtINR(c.parsed.y)}`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              type: "linear",
+              min: 24200,
+              max: 26000,
+              ticks: { stepSize: 200, callback: (v) => v.toLocaleString("en-IN") },
+              title: { display: true, text: "Nifty 50 Spot Price", color: "#8ea0ba" },
+              grid: { color: "rgba(30, 42, 64, 0.55)" },
+            },
+            y: {
+              ticks: { callback: (v) => `₹${v}` },
+              title: { display: true, text: "Net P&L (₹)", color: "#8ea0ba" },
+              grid: { color: "rgba(30, 42, 64, 0.75)" },
+            },
+          },
+        },
+      });
+
+      const entryNote = initialized
+        ? `Locked entry: ${fmtLabel(state.dcEntry.timestamp_ist)} IST @ Spot ${fmtSpot(entrySpot)}`
+        : `Illustrative entry debits @ Spot ${fmtSpot(entrySpot)} (IV 13.5%, r=0) until Thu Dec 31 09:15+ IST`;
+      document.getElementById("dc-entry-note").textContent = entryNote;
+    }
+
+    function renderDcTimeSeriesAndTables() {
+      const { initialized, debits } = getEntryContext();
+      const rows = state.dcRows;
+      const checked = getCheckedDcIds();
+
+      const pendingBanner = document.getElementById("dc-pending-banner");
+      if (!initialized || !rows.length) {
+        pendingBanner.style.display = "block";
+        pendingBanner.innerHTML =
+          `<strong>Entry pending (Thu Dec 31 09:15+ IST):</strong> <code>double_calendar_entry.json</code> will auto-capture live entry debits on the first market-hours snapshot. In the meantime, the payoff curves above use theoretical Black-76 entry debits at Spot <code>25,100</code> (<code>IV = 13.5%</code>, <code>r = 0</code>) so you can explore timeline &amp; IV shifts right away.`;
+      } else {
+        pendingBanner.style.display = "none";
+      }
+
+      // Summary Table
+      const last = rows.length ? rows[rows.length - 1] : null;
+      document.getElementById("dc-summary-tbody").innerHTML = DC_META.map((m) => {
+        const entryDebit = debits[m.id];
+        const act = last ? parseNum(last[`${m.id}_actual_net_pnl`]) : null;
+        const flat = last ? parseNum(last[`${m.id}_pred_flat_pnl`]) : null;
+        const crush = last ? parseNum(last[`${m.id}_pred_crush_pnl`]) : null;
+        const err = last ? parseNum(last[`${m.id}_error_inr`]) : null;
+        const statusRaw = last ? (last[`${m.id}_well_status`] || "—") : "PENDING ENTRY";
+        const badgeCls = statusRaw === "IN WELL"
+          ? "badge-emerald"
+          : statusRaw === "PENDING ENTRY"
+            ? "badge-sky"
+            : "badge-amber";
+
+        return `
+          <tr>
+            <td class="left">
+              <span style="display:inline-flex;align-items:center;gap:7px;">
+                <span class="swatch" style="background:${m.color};"></span>
+                <strong>${m.label}</strong>
+              </span>
+            </td>
+            <td class="left muted">${m.pe} PE / ${m.ce} CE</td>
+            <td>${entryDebit.toFixed(2)} / ₹${(entryDebit * LOT_SIZE).toLocaleString("en-IN", { maximumFractionDigits: 0 })}${initialized ? "" : "*"}</td>
+            <td class="${pnlCls(act)}"><strong>${fmtINR(act)}</strong></td>
+            <td class="${pnlCls(flat)}">${fmtINR(flat)}</td>
+            <td class="${pnlCls(crush)}">${fmtINR(crush)}</td>
+            <td class="${pnlCls(err)}">${fmtINR(err)}</td>
+            <td class="left"><span class="badge ${badgeCls}">${statusRaw}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      // Time-Series Chart
+      const labels = rows.map((r) => fmtLabel(r.timestamp_ist));
+      const tsDatasets = [];
+      DC_META.forEach((m) => {
+        if (!checked.has(m.id)) return;
+        tsDatasets.push({
+          label: `${m.id} Actual`,
+          data: rows.map((r) => parseNum(r[`${m.id}_actual_net_pnl`])),
+          borderColor: m.color,
+          borderWidth: 2.5,
+          tension: 0.2,
+          pointRadius: 3,
+        });
+        tsDatasets.push({
+          label: `${m.id} Flat 13.5%`,
+          data: rows.map((r) => parseNum(r[`${m.id}_pred_flat_pnl`])),
+          borderColor: m.color,
+          borderDash: [6, 4],
+          borderWidth: 1.7,
+          tension: 0.2,
+          pointRadius: 1.5,
+        });
+        tsDatasets.push({
+          label: `${m.id} Crush 12.0%`,
+          data: rows.map((r) => parseNum(r[`${m.id}_pred_crush_pnl`])),
+          borderColor: `${m.color}99`,
+          borderDash: [2, 3],
+          borderWidth: 1.5,
+          tension: 0.2,
+          pointRadius: 0,
+        });
+      });
+
+      if (state.charts.dcTs) state.charts.dcTs.destroy();
+      state.charts.dcTs = new Chart(document.getElementById("dc-ts-chart"), {
+        type: "line",
+        data: { labels, datasets: tsDatasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, padding: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
+          },
+          scales: {
+            y: { ticks: { callback: (v) => `₹${v}` }, grid: { color: "rgba(30, 42, 64, 0.75)" } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+          },
+        },
+      });
+
+      // Log Table
+      const tbody = document.getElementById("dc-log-tbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="left muted" style="padding:16px;text-align:center;">Waiting for first Thu Dec 31 09:15+ IST snapshot…</td></tr>`;
+      } else {
+        tbody.innerHTML = [...rows].reverse().map((r) => `
+          <tr>
+            <td class="left">${fmtLabel(r.timestamp_ist)}</td>
+            <td>${fmtSpot(parseNum(r.spot))}</td>
+            <td>${(parseNum(r.T_short_days) ?? 0).toFixed(3)}</td>
+            <td><span class="${pnlCls(parseNum(r.dc_150_actual_net_pnl))}">${fmtINR(parseNum(r.dc_150_actual_net_pnl))}</span> / <span class="${pnlCls(parseNum(r.dc_150_error_inr))}">${fmtSigned(parseNum(r.dc_150_error_inr))}</span></td>
+            <td><span class="${pnlCls(parseNum(r.dc_200_actual_net_pnl))}">${fmtINR(parseNum(r.dc_200_actual_net_pnl))}</span> / <span class="${pnlCls(parseNum(r.dc_200_error_inr))}">${fmtSigned(parseNum(r.dc_200_error_inr))}</span></td>
+            <td><span class="${pnlCls(parseNum(r.dc_250_actual_net_pnl))}">${fmtINR(parseNum(r.dc_250_actual_net_pnl))}</span> / <span class="${pnlCls(parseNum(r.dc_250_error_inr))}">${fmtSigned(parseNum(r.dc_250_error_inr))}</span></td>
+            <td class="left muted">${r.dc_200_well_status || "—"}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function switchMainTab(paneId) {
+      document.querySelectorAll(".main-tab").forEach((b) => b.classList.toggle("active", b.dataset.pane === paneId));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === `pane-${paneId}`));
+      if (paneId === "calendars") {
+        // Resize cleanly when unhidden
+        renderDcPayoff();
+        renderDcTimeSeriesAndTables();
+      } else {
+        renderSpreadsTab();
+      }
+    }
+
+    function setTimelinePreset(preset) {
+      const slider = document.getElementById("timeline-slider");
+      const entryMs = state.dcEntry?.initialized && state.dcEntry?.timestamp_ist
+        ? Date.parse(state.dcEntry.timestamp_ist)
+        : START_MS;
+      const targetMap = {
+        today: entryMs,
+        fri: Date.parse("2027-01-01T12:00:00+05:30"),
+        mon: Date.parse("2027-01-04T15:15:00+05:30"),
+        exp: SHORT_EXP_MS,
+      };
+      const ms = targetMap[preset] ?? START_MS;
+      const hrs = Math.max(0, Math.min(MAX_HOURS, (ms - START_MS) / 3600000));
+      slider.value = (Math.round(hrs * 4) / 4).toString();
+      renderDcPayoff();
+    }
+
+    function wireControls() {
+      document.querySelectorAll(".main-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pane = btn.dataset.pane;
+          history.replaceState(null, "", pane === "calendars" ? "#calendars" : "#spreads");
+          switchMainTab(pane);
+        });
+      });
+
+      document.getElementById("timeline-slider").addEventListener("input", renderDcPayoff);
+      document.getElementById("iv-slider").addEventListener("input", renderDcPayoff);
+
+      DC_META.forEach((m) => {
+        document.getElementById(m.chkId).addEventListener("change", () => {
+          renderDcPayoff();
+          renderDcTimeSeriesAndTables();
+        });
+      });
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => setTimelinePreset(btn.dataset.preset));
+      });
+
+      document.querySelectorAll("[data-iv]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("iv-slider").value = btn.dataset.iv;
+          renderDcPayoff();
+        });
+      });
+    }
+
+    async function init() {
+      Chart.defaults.color = "#8ea0ba";
+      Chart.defaults.borderColor = "#1e2a40";
+      Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+      wireControls();
+
+      const ts = Date.now();
+      const [spRes, dcRes, entryRes] = await Promise.allSettled([
+        fetch(`./summary_log.csv?_=${ts}`, { cache: "no-store" }).then((r) => {
+          if (!r.ok) throw new Error(`summary_log.csv HTTP ${r.status}`);
+          return r.text();
+        }),
+        fetch(`./double_calendar_log.csv?_=${ts}`, { cache: "no-store" }).then((r) => {
+          if (!r.ok) throw new Error(`double_calendar_log.csv HTTP ${r.status}`);
+          return r.text();
+        }),
+        fetch(`./double_calendar_entry.json?_=${ts}`, { cache: "no-store" }).then((r) => {
+          if (!r.ok) return null;
+          return r.json();
+        }),
+      ]);
+
+      if (spRes.status === "fulfilled") {
+        state.spreadRows = parseCSV(spRes.value);
+      } else {
+        showError(`Could not load summary_log.csv (${spRes.reason?.message}). Serve over HTTP or GitHub Pages.`);
+      }
+
+      if (dcRes.status === "fulfilled") {
+        state.dcRows = parseCSV(dcRes.value);
+      }
+      if (entryRes.status === "fulfilled") {
+        state.dcEntry = entryRes.value;
+      }
+
+      // Header global spot
+      const lastSp = state.spreadRows[state.spreadRows.length - 1];
+      const lastDc = state.dcRows[state.dcRows.length - 1];
+      const freshest = lastDc && (!lastSp || lastDc.timestamp_ist > lastSp.timestamp_ist) ? lastDc : lastSp;
+      if (freshest) {
+        document.getElementById("latest-spot").textContent = `Spot: ${fmtSpot(parseNum(freshest.spot))}`;
+      }
+      document.getElementById("latest-meta").textContent =
+        `Spreads: ${state.spreadRows.length} rows · Calendars: ${state.dcRows.length} rows`;
+
+      // Default timeline slider to latest logged DC timestamp if inside range, else Today/Entry
+      const slider = document.getElementById("timeline-slider");
+      slider.max = MAX_HOURS.toFixed(2);
+      if (lastDc) {
+        const hrs = Math.max(0, Math.min(MAX_HOURS, (Date.parse(lastDc.timestamp_ist) - START_MS) / 3600000));
+        slider.value = (Math.round(hrs * 4) / 4).toString();
+      } else {
+        slider.value = "0";
+      }
+
+      renderSpreadsTab();
+      renderDcPayoff();
+      renderDcTimeSeriesAndTables();
+
+      if (window.location.hash === "#calendars") {
+        switchMainTab("calendars");
+      }
     }
 
     init();

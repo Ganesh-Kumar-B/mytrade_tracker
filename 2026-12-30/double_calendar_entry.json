@@ -1,0 +1,41 @@
+{
+  "initialized": false,
+  "status": "pending_first_market_snapshot",
+  "timestamp_ist": null,
+  "spot": null,
+  "reference_spot": 25100.0,
+  "short_expiry": "2027-01-05",
+  "short_expiry_ist": "2027-01-05T15:30:00+05:30",
+  "long_expiry": "2027-01-12",
+  "long_expiry_ist": "2027-01-12T15:30:00+05:30",
+  "lot_size": 65,
+  "round_trip_charges": 230.0,
+  "base_iv": 0.135,
+  "crush_iv": 0.120,
+  "strategies": {
+    "dc_150": {
+      "width": 150,
+      "pe_strike": 24950,
+      "ce_strike": 25250,
+      "charges_rt": 230.0,
+      "legs": null,
+      "entry_debit": null
+    },
+    "dc_200": {
+      "width": 200,
+      "pe_strike": 24900,
+      "ce_strike": 25300,
+      "charges_rt": 230.0,
+      "legs": null,
+      "entry_debit": null
+    },
+    "dc_250": {
+      "width": 250,
+      "pe_strike": 24850,
+      "ce_strike": 25350,
+      "charges_rt": 230.0,
+      "legs": null,
+      "entry_debit": null
+    }
+  }
+}

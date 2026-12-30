@@ -59,6 +59,60 @@
       ]
     },
     {
+      "id": "2026-12-30-double-calendars",
+      "title": "Double Calendars (±150 / ±200 / ±250)",
+      "category": "Calendar",
+      "type": "standard",
+      "status": "active",
+      "date_added": "2026-12-30",
+      "date_label": "Dec 31 → Jan 5 / 12",
+      "expiry": "05 / 12 JAN 27",
+      "expiry_iso": "2027-01-05",
+      "charges_note": "₹230 RT buffer / 4-leg calendar · Base IV 13.5% vs Crush 12.0%",
+      "thesis": "Tests 3 pure 4-leg Double Calendar widths around 25,100 with interactive Black-76 payoff plot (timeline + IV shift).",
+      "csv": "./2026-12-30/double_calendar_log.csv",
+      "detail_page": "./2026-12-30/#calendars",
+      "detail_label": "Interactive Payoff →",
+      "folder_url": "https://github.com/Ganesh-Kumar-B/mytrade_tracker/tree/main/2026-12-30",
+      "timestamp_col": "timestamp_ist",
+      "spot_col": "spot",
+      "strategies": [
+        {
+          "id": "dc_150",
+          "label": "dc_150 (±150)",
+          "legs_short": "24950 PE / 25250 CE · 05 vs 12 JAN",
+          "status": "active",
+          "color": "#10b981",
+          "net_col": "dc_150_actual_net_pnl",
+          "gross_col": "dc_150_actual_debit",
+          "note_col": "dc_150_well_status",
+          "charges": 230
+        },
+        {
+          "id": "dc_200",
+          "label": "dc_200 (±200)",
+          "legs_short": "24900 PE / 25300 CE · 05 vs 12 JAN",
+          "status": "active",
+          "color": "#38bdf8",
+          "net_col": "dc_200_actual_net_pnl",
+          "gross_col": "dc_200_actual_debit",
+          "note_col": "dc_200_well_status",
+          "charges": 230
+        },
+        {
+          "id": "dc_250",
+          "label": "dc_250 (±250)",
+          "legs_short": "24850 PE / 25350 CE · 05 vs 12 JAN",
+          "status": "active",
+          "color": "#a78bfa",
+          "net_col": "dc_250_actual_net_pnl",
+          "gross_col": "dc_250_actual_debit",
+          "note_col": "dc_250_well_status",
+          "charges": 230
+        }
+      ]
+    },
+    {
       "id": "2026-12-28-credit-spreads",
       "title": "Far-OTM Credit Spreads",
       "category": "Credit Spread",
