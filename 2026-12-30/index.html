@@ -489,7 +489,7 @@
               <span>Timeline (IST)</span>
               <span class="ctrl-val tabular" id="timeline-label">—</span>
             </div>
-            <input type="range" id="timeline-slider" min="0" max="126.25" step="0.25" value="0" />
+            <input type="range" id="timeline-slider" min="0" max="126.25" step="0.1" value="0" />
             <div class="preset-row">
               <button type="button" class="preset-btn" data-preset="today">Today / Entry</button>
               <button type="button" class="preset-btn" data-preset="fri">Fri Jan 1</button>
@@ -503,7 +503,7 @@
               <span>IV Shift (vs 13.5% Base)</span>
               <span class="ctrl-val tabular" id="iv-label">0.0% (Eff. 13.5%)</span>
             </div>
-            <input type="range" id="iv-slider" min="-3" max="3" step="0.1" value="0" />
+            <input type="range" id="iv-slider" min="-3" max="3" step="0.05" value="0" />
             <div class="preset-row">
               <button type="button" class="preset-btn" data-iv="-1.5">−1.5% Crush</button>
               <button type="button" class="preset-btn" data-iv="0">Flat 0%</button>
@@ -855,6 +855,46 @@
       return new Set(DC_META.filter((m) => document.getElementById(m.chkId).checked).map((m) => m.id));
     }
 
+    const PAYOFF_SPOTS = [];
+    for (let s = 24200; s <= 26000; s += 20) PAYOFF_SPOTS.push(s);
+
+    function computeStableYBounds(debits) {
+      let minY = -2000;
+      let maxY = 2000;
+      const tEndShort = 0;
+      const tEndLong = (LONG_EXP_MS - SHORT_EXP_MS) / 86400000 / 365;
+      const tStartShort = (SHORT_EXP_MS - START_MS) / 86400000 / 365;
+      const tStartLong = (LONG_EXP_MS - START_MS) / 86400000 / 365;
+      const samples = [
+        [tStartShort, tStartLong, BASE_IV_DC - 0.015],
+        [tEndShort, tEndLong, BASE_IV_DC],
+        [tEndShort, tEndLong, BASE_IV_DC + 0.015],
+      ];
+      DC_META.forEach((m) => {
+        const d = debits[m.id];
+        samples.forEach(([ts, tl, iv]) => {
+          [24200, 24600, m.pe, 25100, m.ce, 25600, 26000].forEach((s) => {
+            const y = (calendarDebitPts(s, m.pe, m.ce, ts, tl, iv) - d) * LOT_SIZE - RT_DC;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          });
+        });
+      });
+      return {
+        suggestedMin: Math.floor((minY - 500) / 1000) * 1000,
+        suggestedMax: Math.ceil((maxY + 500) / 1000) * 1000,
+      };
+    }
+
+    let dcPayoffRaf = null;
+    function scheduleDcPayoff() {
+      if (dcPayoffRaf != null) return;
+      dcPayoffRaf = requestAnimationFrame(() => {
+        dcPayoffRaf = null;
+        renderDcPayoff();
+      });
+    }
+
     function renderDcPayoff() {
       const sliderHours = parseFloat(document.getElementById("timeline-slider").value);
       const ivShiftPct = parseFloat(document.getElementById("iv-slider").value);
@@ -867,10 +907,11 @@
       const tLongYrs = tLongDays / 365;
 
       document.getElementById("timeline-label").textContent = `${fmtMsIST(evalMs)} (Ts=${tShortDays.toFixed(2)}d)`;
-      const shiftStr = `${ivShiftPct >= 0 ? "+" : ""}${ivShiftPct.toFixed(1)}%`;
+      const shiftStr = `${ivShiftPct >= 0 ? "+" : ""}${ivShiftPct.toFixed(2).replace(/\.00$/, ".0")}%`;
       document.getElementById("iv-label").textContent = `${shiftStr} (Eff. ${(effIv * 100).toFixed(1)}%)`;
 
-      const { initialized, debits, entrySpot } = getEntryContext();
+      if (!state.dcEntryCtx) state.dcEntryCtx = getEntryContext();
+      const { initialized, debits, entrySpot } = state.dcEntryCtx;
       const checked = getCheckedDcIds();
 
       const lastDcRow = state.dcRows.length ? state.dcRows[state.dcRows.length - 1] : null;
@@ -881,107 +922,122 @@
         ? `Live Spot ${fmtSpot(markerSpot)}`
         : `Latest Spot ${fmtSpot(markerSpot)}`;
 
-      // Spot range 24,200 -> 26,000 in 25-pt increments (smooth tent corners)
-      const spots = [];
-      for (let s = 24200; s <= 26000; s += 25) spots.push(s);
-
-      const datasets = [];
-      DC_META.forEach((m) => {
-        if (!checked.has(m.id)) return;
-        const entryDebit = debits[m.id];
-        const curve = spots.map((s) => {
-          const val = calendarDebitPts(s, m.pe, m.ce, tShortYrs, tLongYrs, effIv);
-          return { x: s, y: (val - entryDebit) * LOT_SIZE - RT_DC };
+      // Create the chart ONCE with zero animation, then update dataset arrays in place
+      if (!state.charts.dcPayoff) {
+        const yBounds = computeStableYBounds(debits);
+        const datasets = [];
+        DC_META.forEach((m) => {
+          datasets.push({
+            type: "line",
+            label: `${m.label} Model`,
+            data: PAYOFF_SPOTS.map((s) => ({ x: s, y: 0 })),
+            borderColor: m.color,
+            backgroundColor: `${m.color}18`,
+            borderWidth: 2.4,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.12,
+          });
+          datasets.push({
+            type: "scatter",
+            label: `${m.id} LIVE`,
+            data: [],
+            backgroundColor: m.color,
+            borderColor: "#ffffff",
+            borderWidth: 2,
+            pointRadius: 7,
+            pointHoverRadius: 9,
+          });
         });
         datasets.push({
           type: "line",
-          label: `${m.label} Model`,
-          data: curve,
-          borderColor: m.color,
-          backgroundColor: `${m.color}18`,
-          borderWidth: 2.4,
+          label: "Breakeven ₹0",
+          data: [{ x: 24200, y: 0 }, { x: 26000, y: 0 }],
+          borderColor: "rgba(148, 163, 184, 0.45)",
+          borderDash: [4, 4],
+          borderWidth: 1,
           pointRadius: 0,
-          pointHoverRadius: 4,
-          tension: 0.12,
+          fill: false,
         });
 
-        // Live actual P&L dot at latest logged Nifty Spot
-        if (lastDcRow) {
-          const livePnl = parseNum(lastDcRow[`${m.id}_actual_net_pnl`]);
-          const liveSpot = parseNum(lastDcRow.spot);
-          if (livePnl != null && liveSpot != null) {
-            datasets.push({
-              type: "scatter",
-              label: `${m.id} LIVE`,
-              data: [{ x: liveSpot, y: livePnl }],
-              backgroundColor: m.color,
-              borderColor: "#ffffff",
-              borderWidth: 2,
-              pointRadius: 7,
-              pointHoverRadius: 9,
-            });
-          }
-        }
-      });
-
-      // Zero reference line
-      datasets.push({
-        type: "line",
-        label: "Breakeven ₹0",
-        data: [{ x: 24200, y: 0 }, { x: 26000, y: 0 }],
-        borderColor: "rgba(148, 163, 184, 0.45)",
-        borderDash: [4, 4],
-        borderWidth: 1,
-        pointRadius: 0,
-        fill: false,
-      });
-
-      if (state.charts.dcPayoff) state.charts.dcPayoff.destroy();
-      state.charts.dcPayoff = new Chart(document.getElementById("dc-payoff-chart"), {
-        data: { datasets },
-        plugins: [verticalSpotPlugin],
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 120 },
-          interaction: { mode: "nearest", axis: "x", intersect: false },
-          plugins: {
-            verticalSpotMarker: { spot: markerSpot, label: markerLabel },
-            legend: {
-              position: "top",
-              labels: {
-                boxWidth: 12,
-                padding: 12,
-                filter: (item) => item.text !== "Breakeven ₹0",
+        state.charts.dcPayoff = new Chart(document.getElementById("dc-payoff-chart"), {
+          data: { datasets },
+          plugins: [verticalSpotPlugin],
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            events: ["mousemove", "mouseout", "click", "touchstart", "touchmove"],
+            interaction: { mode: "nearest", axis: "x", intersect: false },
+            plugins: {
+              verticalSpotMarker: { spot: markerSpot, label: markerLabel },
+              legend: {
+                position: "top",
+                labels: {
+                  boxWidth: 12,
+                  padding: 12,
+                  filter: (item) => item.text !== "Breakeven ₹0" && !item.text.endsWith("LIVE"),
+                },
               },
-            },
-            tooltip: {
-              callbacks: {
-                title: (items) => (items.length ? `Nifty Spot: ${fmtSpot(items[0].parsed.x)}` : ""),
-                label: (c) => {
-                  if (c.dataset.label === "Breakeven ₹0") return null;
-                  return `${c.dataset.label}: ${fmtINR(c.parsed.y)}`;
+              tooltip: {
+                callbacks: {
+                  title: (items) => (items.length ? `Nifty Spot: ${fmtSpot(items[0].parsed.x)}` : ""),
+                  label: (c) => {
+                    if (c.dataset.label === "Breakeven ₹0") return null;
+                    return `${c.dataset.label}: ${fmtINR(c.parsed.y)}`;
+                  },
                 },
               },
             },
-          },
-          scales: {
-            x: {
-              type: "linear",
-              min: 24200,
-              max: 26000,
-              ticks: { stepSize: 200, callback: (v) => v.toLocaleString("en-IN") },
-              title: { display: true, text: "Nifty 50 Spot Price", color: "#8ea0ba" },
-              grid: { color: "rgba(30, 42, 64, 0.55)" },
+            scales: {
+              x: {
+                type: "linear",
+                min: 24200,
+                max: 26000,
+                ticks: { stepSize: 200, callback: (v) => v.toLocaleString("en-IN") },
+                title: { display: true, text: "Nifty 50 Spot Price", color: "#8ea0ba" },
+                grid: { color: "rgba(30, 42, 64, 0.55)" },
+              },
+              y: {
+                suggestedMin: yBounds.suggestedMin,
+                suggestedMax: yBounds.suggestedMax,
+                ticks: { callback: (v) => `₹${v}` },
+                title: { display: true, text: "Net P&L (₹)", color: "#8ea0ba" },
+                grid: { color: "rgba(30, 42, 64, 0.75)" },
+              },
             },
-            y: {
-              ticks: { callback: (v) => `₹${v}` },
-              title: { display: true, text: "Net P&L (₹)", color: "#8ea0ba" },
-              grid: { color: "rgba(30, 42, 64, 0.75)" },
-            },
           },
-        },
+        });
+      }
+
+      // Fast in-place update (zero teardown, zero animation lag)
+      const chart = state.charts.dcPayoff;
+      DC_META.forEach((m, idx) => {
+        const lineDs = chart.data.datasets[idx * 2];
+        const dotDs = chart.data.datasets[idx * 2 + 1];
+        const isVisible = checked.has(m.id);
+        lineDs.hidden = !isVisible;
+        dotDs.hidden = !isVisible;
+
+        const entryDebit = debits[m.id];
+        const pts = lineDs.data;
+        for (let i = 0; i < PAYOFF_SPOTS.length; i++) {
+          const s = PAYOFF_SPOTS[i];
+          const val = calendarDebitPts(s, m.pe, m.ce, tShortYrs, tLongYrs, effIv);
+          pts[i].y = (val - entryDebit) * LOT_SIZE - RT_DC;
+        }
+
+        if (lastDcRow) {
+          const livePnl = parseNum(lastDcRow[`${m.id}_actual_net_pnl`]);
+          const liveSpot = parseNum(lastDcRow.spot);
+          dotDs.data = (livePnl != null && liveSpot != null) ? [{ x: liveSpot, y: livePnl }] : [];
+        } else {
+          dotDs.data = [];
+        }
       });
+
+      chart.options.plugins.verticalSpotMarker = { spot: markerSpot, label: markerLabel };
+      chart.update("none");
 
       const entryNote = initialized
         ? `Locked entry: ${fmtLabel(state.dcEntry.timestamp_ist)} IST @ Spot ${fmtSpot(entrySpot)}`
@@ -1146,8 +1202,8 @@
         });
       });
 
-      document.getElementById("timeline-slider").addEventListener("input", renderDcPayoff);
-      document.getElementById("iv-slider").addEventListener("input", renderDcPayoff);
+      document.getElementById("timeline-slider").addEventListener("input", scheduleDcPayoff);
+      document.getElementById("iv-slider").addEventListener("input", scheduleDcPayoff);
 
       DC_META.forEach((m) => {
         document.getElementById(m.chkId).addEventListener("change", () => {
