@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026-12-28 Far-OTM Credit Spreads — Interactive Payoff Lab</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1623;
+      --surface-2: #151e30;
+      --border: #1e2a40;
+      --border-hi: #2d4060;
+      --text: #e8edf5;
+      --muted: #8ea0ba;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-bd: rgba(16, 185, 129, 0.35);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-bd: rgba(244, 63, 94, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-bd: rgba(245, 158, 11, 0.35);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-bd: rgba(56, 189, 248, 0.35);
+      --radius: 13px;
+      --radius-sm: 9px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(1000px 450px at 10% -5%, rgba(16, 185, 129, 0.08), transparent 60%),
+        radial-gradient(900px 400px at 90% -10%, rgba(244, 63, 94, 0.07), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 20px 18px 54px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .pos { color: var(--emerald); }
+    .neg { color: var(--rose); }
+    .sky { color: var(--sky); }
+    .muted { color: var(--muted); }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 5px; }
+    .brand-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    h1 { font-size: 1.38rem; font-weight: 750; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.84rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .badge-sky { background: var(--sky-bg); color: var(--sky); border-color: var(--sky-bd); }
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+
+    .meta-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 13px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .card-value { font-size: 1.45rem; font-weight: 750; letter-spacing: -0.02em; }
+    .card-sub { font-size: 0.79rem; color: var(--muted); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .panel-title { font-size: 1.02rem; font-weight: 700; }
+    .panel-note { font-size: 0.79rem; color: var(--muted); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .ctrl-box { display: flex; flex-direction: column; gap: 8px; }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 650;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ctrl-val { color: var(--sky); font-size: 0.84rem; text-transform: none; letter-spacing: 0; }
+
+    input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+
+    .check-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-pill input { accent-color: #38bdf8; cursor: pointer; }
+    .swatch { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-btn {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--sky-bd); }
+
+    .chart-wrap { position: relative; height: 370px; width: 100%; }
+    .chart-wrap-md { position: relative; height: 300px; width: 100%; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: right; }
+    th.left, td.left { text-align: left; }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+    .error-banner {
+      display: none;
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-bd);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.84rem;
+    }
+
+    footer { text-align: center; font-size: 0.77rem; color: var(--dim); padding-top: 8px; }
+    @media (max-width: 700px) {
+      body { padding: 14px 10px 42px; }
+      .chart-wrap { height: 290px; }
+      .meta-right { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-row">
+          <a href="../" class="badge badge-sky">← All Experiments Hub</a>
+          <h1>Far-OTM 50-pt Credit Spreads</h1>
+          <span class="badge badge-emerald">NIFTY 05 JAN 27</span>
+        </div>
+        <div class="subtitle">
+          Set up Dec 28, 2026 · Entry locked <strong>Tue Dec 29, 09:20:29 IST</strong> @ Spot <strong>25,327.65</strong> · 50-pt wings · ₹52 entry buffer per spread
+        </div>
+      </div>
+      <div class="meta-right tabular">
+        <div id="latest-spot">Spot: —</div>
+        <div id="latest-meta">Loading logs…</div>
+        <div>Lot Size: 65 · Paper Trading Only</div>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner"></div>
+
+    <section class="cards tabular">
+      <div class="card">
+        <div class="card-label">Latest Logged Spot</div>
+        <div class="card-value sky" id="c-spot">—</div>
+        <div class="card-sub" id="c-spot-sub">Entry Spot: 25,327.65</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Bull Put (25100/25050 PE)</div>
+        <div class="card-value" id="c-bp">—</div>
+        <div class="card-sub" id="c-bp-sub">Entry credit: 10.30 pts</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Bear Call (25600/25650 CE)</div>
+        <div class="card-value" id="c-bc">—</div>
+        <div class="card-sub" id="c-bc-sub">Entry credit: 15.35 pts</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Combined Iron Condor</div>
+        <div class="card-value" id="c-ic">—</div>
+        <div class="card-sub" id="c-ic-sub">Both spreads together</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Interactive Black-76 Payoff Plot (Spot vs. Net P&amp;L ₹)</div>
+        <div class="panel-note">Client-side Black-76 (r = 0) · Base IV 12.5% · Expiry 05 JAN 27 · Live spot marker + actual dots</div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>Visible Strategies</span>
+            <span class="ctrl-val">Toggle Overlay</span>
+          </div>
+          <div class="check-group">
+            <label class="chk-pill">
+              <input type="checkbox" id="chk-bp" checked />
+              <span class="swatch" style="background:#10b981;"></span>
+              Bull Put (25100/25050 PE)
+            </label>
+            <label class="chk-pill">
+              <input type="checkbox" id="chk-bc" checked />
+              <span class="swatch" style="background:#f43f5e;"></span>
+              Bear Call (25600/25650 CE)
+            </label>
+            <label class="chk-pill">
+              <input type="checkbox" id="chk-ic" checked />
+              <span class="swatch" style="background:#38bdf8;"></span>
+              Combined Iron Condor
+            </label>
+          </div>
+          <div class="muted" style="font-size:0.72rem;">Tip: drag Timeline to Tue Expiry to see how both wings combine into a 500-pt flat Iron Condor shelf.</div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>Timeline (IST)</span>
+            <span class="ctrl-val tabular" id="timeline-label">—</span>
+          </div>
+          <input type="range" id="timeline-slider" min="0" max="174.1" step="0.1" value="0" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-preset="entry">Entry (Dec 29)</button>
+            <button type="button" class="preset-btn" data-preset="latest">Latest Log</button>
+            <button type="button" class="preset-btn" data-preset="thu">Thu Dec 31</button>
+            <button type="button" class="preset-btn" data-preset="mon">Mon 3:15 PM</button>
+            <button type="button" class="preset-btn" data-preset="exp">Tue Expiry</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>IV Shift (vs 12.5% Base)</span>
+            <span class="ctrl-val tabular" id="iv-label">0.0% (Eff. 12.5%)</span>
+          </div>
+          <input type="range" id="iv-slider" min="-3" max="3" step="0.05" value="0" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-iv="-1.5">−1.5% Crush</button>
+            <button type="button" class="preset-btn" data-iv="0">Flat 0%</button>
+            <button type="button" class="preset-btn" data-iv="1.5">+1.5% Spike</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-wrap"><canvas id="payoff-chart"></canvas></div>
+
+      <div class="table-wrap">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th class="left">Strategy</th>
+              <th class="left">Legs (Entry LTPs @ Dec 29 09:20)</th>
+              <th>Entry Credit</th>
+              <th>Max Net Profit*</th>
+              <th>Max Net Loss*</th>
+              <th>Net Breakeven*</th>
+              <th>Risk : Reward</th>
+              <th class="left">Stop Zone</th>
+            </tr>
+          </thead>
+          <tbody id="spec-tbody"></tbody>
+        </table>
+      </div>
+      <div class="muted" style="font-size:0.78rem;">
+        *Numbers include the tracker's <strong>₹52 entry charges buffer</strong> per spread (<strong>₹104</strong> combined) to match <code>summary_log.csv</code> exactly. Actual full round-trip charges are ~₹100–₹115 per spread if squared off early. <em>(Educational paper-trading model only.)</em>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Logged Net P&amp;L Over Time (₹)</div>
+        <div class="panel-note">Reads <code>./summary_log.csv</code> live · Combined line adds Bull Put + Bear Call</div>
+      </div>
+      <div class="chart-wrap-md"><canvas id="ts-chart"></canvas></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Snapshot Log (<code>summary_log.csv</code>)</div>
+        <div class="panel-note">Newest rows first · IST timestamps</div>
+      </div>
+      <div class="table-wrap">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th class="left">Timestamp (IST)</th>
+              <th>Spot</th>
+              <th>Bull Put Net (₹)</th>
+              <th class="left">Bull Put Note</th>
+              <th>Bear Call Net (₹)</th>
+              <th class="left">Bear Call Note</th>
+              <th>Combined (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Strictly paper trading — no live orders. Reads <code>./summary_log.csv</code> and <code>./logs/*_entry.json</code> via relative paths.
+    </footer>
+  </div>
+
+  <script>
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const LOT_SIZE = 65;
+    const BASE_IV = 0.125;
+    const START_MS = Date.parse("2026-12-29T09:20:29+05:30");
+    const EXP_MS = Date.parse("2027-01-05T15:30:00+05:30");
+    const MAX_HOURS = (EXP_MS - START_MS) / 3600000;
+
+    const SPOTS = [];
+    for (let s = 24600; s <= 26100; s += 20) SPOTS.push(s);
+
+    const state = {
+      rows: [],
+      bpCredit: 10.30,
+      bcCredit: 15.35,
+      bpCharges: 52.0,
+      bcCharges: 52.0,
+      entrySpot: 25327.65,
+      charts: { payoff: null, ts: null },
+    };
+
+    // Pure JS Black-76 (r = 0)
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+      return sign * y;
+    }
+    const normCdf = (x) => 0.5 * (1 + erf(x / Math.SQRT2));
+
+    function black76Price(F, K, T, iv, type) {
+      if (T <= 0 || iv <= 0 || F <= 0 || K <= 0) {
+        return type === "CE" ? Math.max(0, F - K) : Math.max(0, K - F);
+      }
+      const vst = iv * Math.sqrt(T);
+      const d1 = (Math.log(F / K) + 0.5 * iv * iv * T) / vst;
+      const d2 = d1 - vst;
+      return type === "CE" ? F * normCdf(d1) - K * normCdf(d2) : K * normCdf(-d2) - F * normCdf(-d1);
+    }
+
+    const fmtINR = (v) => {
+      if (v == null || !Number.isFinite(v)) return "—";
+      const s = v >= 0 ? "+" : "−";
+      return `${s}₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+    const fmtSpot = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const pnlCls = (v) => (v == null || !Number.isFinite(v) ? "muted" : v >= 0 ? "pos" : "neg");
+
+    function fmtLabel(iso) {
+      const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return String(iso || "—");
+      return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])} ${m[4]}:${m[5]}`;
+    }
+
+    function fmtMsIST(ms) {
+      const ist = new Date(ms + 5.5 * 3600000);
+      return `${MONTHS[ist.getUTCMonth()]} ${ist.getUTCDate()} ${String(ist.getUTCHours()).padStart(2, "0")}:${String(ist.getUTCMinutes()).padStart(2, "0")} IST`;
+    }
+
+    function parseNum(raw) {
+      if (raw == null || String(raw).trim() === "") return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function parseCSV(text) {
+      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map((h) => h.trim());
+      return lines.slice(1).map((line) => {
+        const cols = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (cols[i] ?? "").trim(); });
+        return obj;
+      });
+    }
+
+    const verticalSpotPlugin = {
+      id: "verticalSpotMarker",
+      afterDatasetsDraw(chart) {
+        const spot = chart.options.plugins?.verticalSpotMarker?.spot;
+        const label = chart.options.plugins?.verticalSpotMarker?.label;
+        if (spot == null || !Number.isFinite(spot)) return;
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales.x) return;
+        const x = scales.x.getPixelForValue(spot);
+        if (x < chartArea.left || x > chartArea.right) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.moveTo(x, chartArea.top);
+        ctx.lineTo(x, chartArea.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "600 11px Inter, sans-serif";
+        ctx.textAlign = x > chartArea.right - 130 ? "right" : "left";
+        ctx.fillText(label || `Spot ${fmtSpot(spot)}`, x > chartArea.right - 130 ? x - 6 : x + 6, chartArea.top + 14);
+        ctx.restore();
+      },
+    };
+
+    let rafId = null;
+    function schedulePayoff() {
+      if (rafId != null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        renderPayoff();
+      });
+    }
+
+    function renderPayoff() {
+      const hrs = parseFloat(document.getElementById("timeline-slider").value);
+      const ivShift = parseFloat(document.getElementById("iv-slider").value);
+      const evalMs = Math.min(EXP_MS, START_MS + hrs * 3600000);
+      const effIv = Math.max(0.02, BASE_IV + ivShift / 100);
+      const tDays = Math.max(0, EXP_MS - evalMs) / 86400000;
+      const tYrs = tDays / 365;
+
+      document.getElementById("timeline-label").textContent = `${fmtMsIST(evalMs)} (T=${tDays.toFixed(2)}d)`;
+      const shiftStr = `${ivShift >= 0 ? "+" : ""}${ivShift.toFixed(2).replace(/\.00$/, ".0")}%`;
+      document.getElementById("iv-label").textContent = `${shiftStr} (Eff. ${(effIv * 100).toFixed(1)}%)`;
+
+      const last = state.rows.length ? state.rows[state.rows.length - 1] : null;
+      const markerSpot = last ? parseNum(last.spot) : state.entrySpot;
+      const markerLabel = last ? `Live Spot ${fmtSpot(markerSpot)}` : `Entry Spot ${fmtSpot(markerSpot)}`;
+
+      if (!state.charts.payoff) {
+        state.charts.payoff = new Chart(document.getElementById("payoff-chart"), {
+          data: {
+            datasets: [
+              { type: "line", label: "Bull Put (25100/25050 PE)", data: SPOTS.map((x) => ({ x, y: 0 })), borderColor: "#10b981", borderWidth: 2.4, pointRadius: 0, tension: 0.1 },
+              { type: "scatter", label: "Bull Put LIVE", data: [], backgroundColor: "#10b981", borderColor: "#fff", borderWidth: 2, pointRadius: 7, pointHoverRadius: 9 },
+              { type: "line", label: "Bear Call (25600/25650 CE)", data: SPOTS.map((x) => ({ x, y: 0 })), borderColor: "#f43f5e", borderWidth: 2.4, pointRadius: 0, tension: 0.1 },
+              { type: "scatter", label: "Bear Call LIVE", data: [], backgroundColor: "#f43f5e", borderColor: "#fff", borderWidth: 2, pointRadius: 7, pointHoverRadius: 9 },
+              { type: "line", label: "Combined Iron Condor", data: SPOTS.map((x) => ({ x, y: 0 })), borderColor: "#38bdf8", borderWidth: 2.6, borderDash: [6, 4], pointRadius: 0, tension: 0.1 },
+              { type: "scatter", label: "Combined LIVE", data: [], backgroundColor: "#38bdf8", borderColor: "#fff", borderWidth: 2, pointRadius: 7, pointHoverRadius: 9 },
+              { type: "line", label: "Breakeven ₹0", data: [{ x: 24600, y: 0 }, { x: 26100, y: 0 }], borderColor: "rgba(148,163,184,0.45)", borderDash: [4, 4], borderWidth: 1, pointRadius: 0 },
+            ],
+          },
+          plugins: [verticalSpotPlugin],
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { mode: "nearest", axis: "x", intersect: false },
+            plugins: {
+              verticalSpotMarker: { spot: markerSpot, label: markerLabel },
+              legend: {
+                position: "top",
+                labels: {
+                  boxWidth: 12,
+                  padding: 12,
+                  filter: (item) => item.text !== "Breakeven ₹0" && !item.text.endsWith("LIVE"),
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  title: (items) => (items.length ? `Nifty Spot: ${fmtSpot(items[0].parsed.x)}` : ""),
+                  label: (c) => (c.dataset.label === "Breakeven ₹0" ? null : `${c.dataset.label}: ${fmtINR(c.parsed.y)}`),
+                },
+              },
+            },
+            scales: {
+              x: {
+                type: "linear", min: 24600, max: 26100,
+                ticks: { stepSize: 200, callback: (v) => v.toLocaleString("en-IN") },
+                title: { display: true, text: "Nifty 50 Spot Price", color: "#8ea0ba" },
+                grid: { color: "rgba(30,42,64,0.55)" },
+              },
+              y: {
+                suggestedMin: -3000, suggestedMax: 2000,
+                ticks: { callback: (v) => `₹${v}` },
+                title: { display: true, text: "Net P&L (₹)", color: "#8ea0ba" },
+                grid: { color: "rgba(30,42,64,0.75)" },
+              },
+            },
+          },
+        });
+      }
+
+      const ch = state.charts.payoff;
+      const showBp = document.getElementById("chk-bp").checked;
+      const showBc = document.getElementById("chk-bc").checked;
+      const showIc = document.getElementById("chk-ic").checked;
+
+      ch.data.datasets[0].hidden = !showBp;
+      ch.data.datasets[1].hidden = !showBp;
+      ch.data.datasets[2].hidden = !showBc;
+      ch.data.datasets[3].hidden = !showBc;
+      ch.data.datasets[4].hidden = !showIc;
+      ch.data.datasets[5].hidden = !showIc;
+
+      const bpPts = ch.data.datasets[0].data;
+      const bcPts = ch.data.datasets[2].data;
+      const icPts = ch.data.datasets[4].data;
+      for (let i = 0; i < SPOTS.length; i++) {
+        const s = SPOTS[i];
+        const bpSpread = black76Price(s, 25100, tYrs, effIv, "PE") - black76Price(s, 25050, tYrs, effIv, "PE");
+        const bcSpread = black76Price(s, 25600, tYrs, effIv, "CE") - black76Price(s, 25650, tYrs, effIv, "CE");
+        const bpY = (state.bpCredit - bpSpread) * LOT_SIZE - state.bpCharges;
+        const bcY = (state.bcCredit - bcSpread) * LOT_SIZE - state.bcCharges;
+        bpPts[i].y = bpY;
+        bcPts[i].y = bcY;
+        icPts[i].y = bpY + bcY;
+      }
+
+      if (last) {
+        const ls = parseNum(last.spot);
+        const lbp = parseNum(last.bull_put_spread_25100_net);
+        const lbc = parseNum(last.bear_call_spread_25600_net);
+        ch.data.datasets[1].data = lbp != null ? [{ x: ls, y: lbp }] : [];
+        ch.data.datasets[3].data = lbc != null ? [{ x: ls, y: lbc }] : [];
+        ch.data.datasets[5].data = (lbp != null && lbc != null) ? [{ x: ls, y: lbp + lbc }] : [];
+      }
+
+      ch.options.plugins.verticalSpotMarker = { spot: markerSpot, label: markerLabel };
+      ch.update("none");
+    }
+
+    function renderSummaryAndTables() {
+      const last = state.rows.length ? state.rows[state.rows.length - 1] : null;
+      const ls = last ? parseNum(last.spot) : state.entrySpot;
+      const lbp = last ? parseNum(last.bull_put_spread_25100_net) : null;
+      const lbc = last ? parseNum(last.bear_call_spread_25600_net) : null;
+      const lic = (lbp != null && lbc != null) ? lbp + lbc : null;
+
+      document.getElementById("latest-spot").textContent = `Spot: ${fmtSpot(ls)}`;
+      document.getElementById("latest-meta").textContent = `${state.rows.length} snapshots · Last: ${last ? fmtLabel(last.timestamp_ist) : "—"} IST`;
+      document.getElementById("c-spot").textContent = fmtSpot(ls);
+      document.getElementById("c-spot-sub").textContent = `Move from entry: ${ls - state.entrySpot >= 0 ? "+" : ""}${(ls - state.entrySpot).toFixed(1)} pts`;
+
+      const setCard = (id, val, sub) => {
+        const el = document.getElementById(id);
+        el.textContent = fmtINR(val);
+        el.className = `card-value ${pnlCls(val)}`;
+        document.getElementById(`${id}-sub`).textContent = sub;
+      };
+      setCard("c-bp", lbp, `Entry credit: ${state.bpCredit.toFixed(2)} pts · ${last?.bull_put_spread_25100_note || "—"}`);
+      setCard("c-bc", lbc, `Entry credit: ${state.bcCredit.toFixed(2)} pts · ${last?.bear_call_spread_25600_note || "—"}`);
+      setCard("c-ic", lic, `Combined credit: ${(state.bpCredit + state.bcCredit).toFixed(2)} pts`);
+
+      // Spec table
+      const bpMaxP = state.bpCredit * LOT_SIZE - state.bpCharges;
+      const bpMaxL = (state.bpCredit - 50) * LOT_SIZE - state.bpCharges;
+      const bpBe = 25100 - state.bpCredit + state.bpCharges / LOT_SIZE;
+
+      const bcMaxP = state.bcCredit * LOT_SIZE - state.bcCharges;
+      const bcMaxL = (state.bcCredit - 50) * LOT_SIZE - state.bcCharges;
+      const bcBe = 25600 + state.bcCredit - state.bcCharges / LOT_SIZE;
+
+      const icCredit = state.bpCredit + state.bcCredit;
+      const icCharges = state.bpCharges + state.bcCharges;
+      const icMaxP = icCredit * LOT_SIZE - icCharges;
+      const icMaxL = (icCredit - 50) * LOT_SIZE - icCharges;
+      const icLowBe = 25100 - icCredit + icCharges / LOT_SIZE;
+      const icHighBe = 25600 + icCredit - icCharges / LOT_SIZE;
+
+      document.getElementById("spec-tbody").innerHTML = `
+        <tr>
+          <td class="left"><span style="display:inline-flex;align-items:center;gap:7px;"><span class="swatch" style="background:#10b981;"></span><strong>Bull Put 25100/25050</strong></span></td>
+          <td class="left muted">SELL 25100 PE (65.55) / BUY 25050 PE (55.25)</td>
+          <td>${state.bpCredit.toFixed(2)} pts (₹${(state.bpCredit * LOT_SIZE).toFixed(2)})</td>
+          <td class="pos"><strong>${fmtINR(bpMaxP)}</strong></td>
+          <td class="neg"><strong>${fmtINR(bpMaxL)}</strong></td>
+          <td>≥ ${bpBe.toFixed(2)}</td>
+          <td class="muted">${(Math.abs(bpMaxL) / bpMaxP).toFixed(1)} : 1</td>
+          <td class="left muted">Spot ≤ 25,100</td>
+        </tr>
+        <tr>
+          <td class="left"><span style="display:inline-flex;align-items:center;gap:7px;"><span class="swatch" style="background:#f43f5e;"></span><strong>Bear Call 25600/25650</strong></span></td>
+          <td class="left muted">SELL 25600 CE (80.60) / BUY 25650 CE (65.25)</td>
+          <td>${state.bcCredit.toFixed(2)} pts (₹${(state.bcCredit * LOT_SIZE).toFixed(2)})</td>
+          <td class="pos"><strong>${fmtINR(bcMaxP)}</strong></td>
+          <td class="neg"><strong>${fmtINR(bcMaxL)}</strong></td>
+          <td>≤ ${bcBe.toFixed(2)}</td>
+          <td class="muted">${(Math.abs(bcMaxL) / bcMaxP).toFixed(1)} : 1</td>
+          <td class="left muted">Spot ≥ 25,600</td>
+        </tr>
+        <tr>
+          <td class="left"><span style="display:inline-flex;align-items:center;gap:7px;"><span class="swatch" style="background:#38bdf8;"></span><strong>Combined Iron Condor</strong></span></td>
+          <td class="left muted">Both 50-pt wings together (4 legs)</td>
+          <td>${icCredit.toFixed(2)} pts (₹${(icCredit * LOT_SIZE).toFixed(2)})</td>
+          <td class="pos"><strong>${fmtINR(icMaxP)}</strong></td>
+          <td class="neg"><strong>${fmtINR(icMaxL)}</strong></td>
+          <td>${icLowBe.toFixed(0)} – ${icHighBe.toFixed(0)} (${(icHighBe - icLowBe).toFixed(0)} pts)</td>
+          <td class="muted">${(Math.abs(icMaxL) / icMaxP).toFixed(1)} : 1</td>
+          <td class="left muted">Outside 25,100–25,600</td>
+        </tr>
+      `;
+
+      // Time-series chart
+      const labels = state.rows.map((r) => fmtLabel(r.timestamp_ist));
+      if (state.charts.ts) state.charts.ts.destroy();
+      state.charts.ts = new Chart(document.getElementById("ts-chart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Bull Put Net (₹)", data: state.rows.map((r) => parseNum(r.bull_put_spread_25100_net)), borderColor: "#10b981", borderWidth: 2.3, pointRadius: 2.2, tension: 0.2 },
+            { label: "Bear Call Net (₹)", data: state.rows.map((r) => parseNum(r.bear_call_spread_25600_net)), borderColor: "#f43f5e", borderWidth: 2.3, pointRadius: 2.2, tension: 0.2 },
+            { label: "Combined Iron Condor (₹)", data: state.rows.map((r) => { const a = parseNum(r.bull_put_spread_25100_net); const b = parseNum(r.bear_call_spread_25600_net); return a != null && b != null ? a + b : null; }), borderColor: "#38bdf8", borderDash: [6, 4], borderWidth: 2.2, pointRadius: 1.5, tension: 0.2 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, padding: 12 } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
+          },
+          scales: {
+            y: { ticks: { callback: (v) => `₹${v}` }, grid: { color: "rgba(30,42,64,0.75)" } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+          },
+        },
+      });
+
+      // Log table
+      document.getElementById("log-tbody").innerHTML = [...state.rows].reverse().map((r) => {
+        const bp = parseNum(r.bull_put_spread_25100_net);
+        const bc = parseNum(r.bear_call_spread_25600_net);
+        const comb = (bp != null && bc != null) ? bp + bc : null;
+        return `
+          <tr>
+            <td class="left">${fmtLabel(r.timestamp_ist)}</td>
+            <td>${fmtSpot(parseNum(r.spot))}</td>
+            <td class="${pnlCls(bp)}">${fmtINR(bp)}</td>
+            <td class="left muted">${r.bull_put_spread_25100_note || "—"}</td>
+            <td class="${pnlCls(bc)}">${fmtINR(bc)}</td>
+            <td class="left muted">${r.bear_call_spread_25600_note || "—"}</td>
+            <td class="${pnlCls(comb)}"><strong>${fmtINR(comb)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function wireControls() {
+      document.getElementById("timeline-slider").addEventListener("input", schedulePayoff);
+      document.getElementById("iv-slider").addEventListener("input", schedulePayoff);
+      ["chk-bp", "chk-bc", "chk-ic"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", renderPayoff);
+      });
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const last = state.rows.length ? state.rows[state.rows.length - 1] : null;
+          const map = {
+            entry: START_MS,
+            latest: last ? Date.parse(last.timestamp_ist) : START_MS,
+            thu: Date.parse("2026-12-31T12:00:00+05:30"),
+            mon: Date.parse("2027-01-04T15:15:00+05:30"),
+            exp: EXP_MS,
+          };
+          const hrs = Math.max(0, Math.min(MAX_HOURS, ((map[btn.dataset.preset] ?? START_MS) - START_MS) / 3600000));
+          document.getElementById("timeline-slider").value = (Math.round(hrs * 10) / 10).toString();
+          renderPayoff();
+        });
+      });
+      document.querySelectorAll("[data-iv]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("iv-slider").value = btn.dataset.iv;
+          renderPayoff();
+        });
+      });
+    }
+
+    async function init() {
+      Chart.defaults.color = "#8ea0ba";
+      Chart.defaults.borderColor = "#1e2a40";
+      Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      wireControls();
+
+      const ts = Date.now();
+      const [csvRes, bpRes, bcRes] = await Promise.allSettled([
+        fetch(`./summary_log.csv?_=${ts}`, { cache: "no-store" }).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.text();
+        }),
+        fetch(`./logs/bull_put_spread_25100_entry.json?_=${ts}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null),
+        fetch(`./logs/bear_call_spread_25600_entry.json?_=${ts}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null),
+      ]);
+
+      if (csvRes.status === "fulfilled") {
+        state.rows = parseCSV(csvRes.value);
+      } else {
+        const el = document.getElementById("error-banner");
+        el.textContent = `Could not load summary_log.csv (${csvRes.reason?.message}). Serve over HTTP or GitHub Pages.`;
+        el.style.display = "block";
+      }
+
+      if (bpRes.status === "fulfilled" && bpRes.value?.legs) {
+        state.bpCredit = Number(bpRes.value.legs.pe_25100_sell) - Number(bpRes.value.legs.pe_25050_buy);
+        state.bpCharges = Number(bpRes.value.entry_charges_buffer ?? 52);
+        state.entrySpot = Number(bpRes.value.spot ?? state.entrySpot);
+      }
+      if (bcRes.status === "fulfilled" && bcRes.value?.legs) {
+        state.bcCredit = Number(bcRes.value.legs.ce_25600_sell) - Number(bcRes.value.legs.ce_25650_buy);
+        state.bcCharges = Number(bcRes.value.entry_charges_buffer ?? 52);
+      }
+
+      const slider = document.getElementById("timeline-slider");
+      slider.max = MAX_HOURS.toFixed(1);
+      const last = state.rows.length ? state.rows[state.rows.length - 1] : null;
+      if (last) {
+        const hrs = Math.max(0, Math.min(MAX_HOURS, (Date.parse(last.timestamp_ist) - START_MS) / 3600000));
+        slider.value = (Math.round(hrs * 10) / 10).toString();
+      }
+
+      renderSummaryAndTables();
+      renderPayoff();
+    }
+
+    init();
+  </script>
+</body>
+</html>
