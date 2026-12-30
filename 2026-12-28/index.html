@@ -347,7 +347,7 @@
 
         <div class="ctrl-box">
           <div class="ctrl-head">
-            <span>IV Shift (vs 12.5% Base)</span>
+            <span>IV Shift &amp; Forward Carry (r)</span>
             <span class="ctrl-val tabular" id="iv-label">0.0% (Eff. 12.5%)</span>
           </div>
           <input type="range" id="iv-slider" min="-3" max="3" step="0.05" value="0" />
@@ -355,6 +355,8 @@
             <button type="button" class="preset-btn" data-iv="-1.5">−1.5% Crush</button>
             <button type="button" class="preset-btn" data-iv="0">Flat 0%</button>
             <button type="button" class="preset-btn" data-iv="1.5">+1.5% Spike</button>
+            <button type="button" class="preset-btn" data-carry="0" id="btn-r0" style="color:var(--sky);border-color:var(--sky-bd);">r = 0%</button>
+            <button type="button" class="preset-btn" data-carry="0.065" id="btn-r65">r = 6.5% Carry</button>
           </div>
         </div>
       </div>
@@ -385,10 +387,35 @@
 
     <section class="panel">
       <div class="panel-header">
-        <div class="panel-title">Logged Net P&amp;L Over Time (₹)</div>
-        <div class="panel-note">Reads <code>./summary_log.csv</code> live · Combined line adds Bull Put + Bear Call</div>
+        <div class="panel-title">Black-76 Validation — Actual vs. Predicted Net P&amp;L (₹)</div>
+        <div class="panel-note" id="val-note">Solid = Actual · Dashed = Black-76 · Uses your selected IV &amp; Carry (r) above!</div>
+      </div>
+      <div class="cards tabular">
+        <div class="card">
+          <div class="card-label">Bull Put MAE</div>
+          <div class="card-value" id="mae-bp">—</div>
+          <div class="card-sub" id="bias-bp">Avg bias: —</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Bear Call MAE</div>
+          <div class="card-value" id="mae-bc">—</div>
+          <div class="card-sub" id="bias-bc">Avg bias: —</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Combined Condor MAE</div>
+          <div class="card-value" id="mae-ic">—</div>
+          <div class="card-sub" id="bias-ic">Avg bias: —</div>
+        </div>
       </div>
       <div class="chart-wrap-md"><canvas id="ts-chart"></canvas></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Prediction Error (₹) — Actual Minus Black-76 Predicted</div>
+        <div class="panel-note">Notice how flipping <code>r = 0%</code> → <code>r = 6.5% Carry</code> shrinks the Put/Call gap caused by Nifty futures basis!</div>
+      </div>
+      <div class="chart-wrap-md" style="height:240px;"><canvas id="err-chart"></canvas></div>
     </section>
 
     <section class="panel">
@@ -437,7 +464,8 @@
       bpCharges: 52.0,
       bcCharges: 52.0,
       entrySpot: 25327.65,
-      charts: { payoff: null, ts: null },
+      carryRate: 0.0,
+      charts: { payoff: null, ts: null, err: null },
     };
 
     // Pure JS Black-76 (r = 0)
@@ -620,8 +648,9 @@
       const icPts = ch.data.datasets[4].data;
       for (let i = 0; i < SPOTS.length; i++) {
         const s = SPOTS[i];
-        const bpSpread = black76Price(s, 25100, tYrs, effIv, "PE") - black76Price(s, 25050, tYrs, effIv, "PE");
-        const bcSpread = black76Price(s, 25600, tYrs, effIv, "CE") - black76Price(s, 25650, tYrs, effIv, "CE");
+        const F = s * Math.exp(state.carryRate * tYrs);
+        const bpSpread = black76Price(F, 25100, tYrs, effIv, "PE") - black76Price(F, 25050, tYrs, effIv, "PE");
+        const bcSpread = black76Price(F, 25600, tYrs, effIv, "CE") - black76Price(F, 25650, tYrs, effIv, "CE");
         const bpY = (state.bpCredit - bpSpread) * LOT_SIZE - state.bpCharges;
         const bcY = (state.bcCredit - bcSpread) * LOT_SIZE - state.bcCharges;
         bpPts[i].y = bpY;
@@ -713,25 +742,98 @@
         </tr>
       `;
 
-      // Time-series chart
-      const labels = state.rows.map((r) => fmtLabel(r.timestamp_ist));
+      // Validation: Actual vs Black-76 Predicted using current IV slider & carryRate
+      const ivShift = parseFloat(document.getElementById("iv-slider").value);
+      const effIv = Math.max(0.02, BASE_IV + ivShift / 100);
+      const r = state.carryRate;
+      document.getElementById("val-note").textContent =
+        `Solid = Actual · Dashed = Black-76 (IV ${(effIv * 100).toFixed(1)}%, r = ${(r * 100).toFixed(1)}%)`;
+
+      const labels = state.rows.map((rRow) => fmtLabel(rRow.timestamp_ist));
+      const bpAct = [], bcAct = [], bpPred = [], bcPred = [], icAct = [], icPred = [];
+      const bpErr = [], bcErr = [], icErr = [];
+      state.rows.forEach((row) => {
+        const tYrs = Math.max(0, EXP_MS - Date.parse(row.timestamp_ist)) / 86400000 / 365;
+        const spot = parseNum(row.spot);
+        const F = spot * Math.exp(r * tYrs);
+        const aBp = parseNum(row.bull_put_spread_25100_net);
+        const aBc = parseNum(row.bear_call_spread_25600_net);
+        const pBp = (state.bpCredit - (black76Price(F, 25100, tYrs, effIv, "PE") - black76Price(F, 25050, tYrs, effIv, "PE"))) * LOT_SIZE - state.bpCharges;
+        const pBc = (state.bcCredit - (black76Price(F, 25600, tYrs, effIv, "CE") - black76Price(F, 25650, tYrs, effIv, "CE"))) * LOT_SIZE - state.bcCharges;
+        bpAct.push(aBp); bcAct.push(aBc);
+        bpPred.push(pBp); bcPred.push(pBc);
+        icAct.push(aBp != null && aBc != null ? aBp + aBc : null);
+        icPred.push(pBp + pBc);
+        bpErr.push(aBp != null ? aBp - pBp : null);
+        bcErr.push(aBc != null ? aBc - pBc : null);
+        icErr.push(aBp != null && aBc != null ? (aBp + aBc) - (pBp + pBc) : null);
+      });
+
+      const statsOf = (arr) => {
+        const v = arr.filter((x) => x != null && Number.isFinite(x));
+        if (!v.length) return { mae: null, bias: null };
+        return {
+          mae: v.reduce((a, b) => a + Math.abs(b), 0) / v.length,
+          bias: v.reduce((a, b) => a + b, 0) / v.length,
+        };
+      };
+      const sBp = statsOf(bpErr), sBc = statsOf(bcErr), sIc = statsOf(icErr);
+      const setMae = (id, biasId, st) => {
+        document.getElementById(id).textContent = st.mae != null ? `₹${st.mae.toFixed(2)}` : "—";
+        document.getElementById(biasId).textContent = st.bias != null ? `Avg bias: ${fmtINR(st.bias)}` : "Avg bias: —";
+      };
+      setMae("mae-bp", "bias-bp", sBp);
+      setMae("mae-bc", "bias-bc", sBc);
+      setMae("mae-ic", "bias-ic", sIc);
+
       if (state.charts.ts) state.charts.ts.destroy();
       state.charts.ts = new Chart(document.getElementById("ts-chart"), {
         type: "line",
         data: {
           labels,
           datasets: [
-            { label: "Bull Put Net (₹)", data: state.rows.map((r) => parseNum(r.bull_put_spread_25100_net)), borderColor: "#10b981", borderWidth: 2.3, pointRadius: 2.2, tension: 0.2 },
-            { label: "Bear Call Net (₹)", data: state.rows.map((r) => parseNum(r.bear_call_spread_25600_net)), borderColor: "#f43f5e", borderWidth: 2.3, pointRadius: 2.2, tension: 0.2 },
-            { label: "Combined Iron Condor (₹)", data: state.rows.map((r) => { const a = parseNum(r.bull_put_spread_25100_net); const b = parseNum(r.bear_call_spread_25600_net); return a != null && b != null ? a + b : null; }), borderColor: "#38bdf8", borderDash: [6, 4], borderWidth: 2.2, pointRadius: 1.5, tension: 0.2 },
+            { label: "Bull Put Actual", data: bpAct, borderColor: "#10b981", borderWidth: 2.3, pointRadius: 2, tension: 0.2 },
+            { label: "Bull Put B76", data: bpPred, borderColor: "#6ee7b7", borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+            { label: "Bear Call Actual", data: bcAct, borderColor: "#f43f5e", borderWidth: 2.3, pointRadius: 2, tension: 0.2 },
+            { label: "Bear Call B76", data: bcPred, borderColor: "#fda4af", borderDash: [5, 4], borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+            { label: "Combined Actual", data: icAct, borderColor: "#38bdf8", borderWidth: 2.1, pointRadius: 1.5, tension: 0.2 },
+            { label: "Combined B76", data: icPred, borderColor: "#a78bfa", borderDash: [5, 4], borderWidth: 1.7, pointRadius: 0, tension: 0.2 },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { position: "top", labels: { boxWidth: 12, padding: 12 } },
+            legend: { position: "top", labels: { boxWidth: 12, padding: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
+          },
+          scales: {
+            y: { ticks: { callback: (v) => `₹${v}` }, grid: { color: "rgba(30,42,64,0.75)" } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+          },
+        },
+      });
+
+      if (state.charts.err) state.charts.err.destroy();
+      state.charts.err = new Chart(document.getElementById("err-chart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Bull Put Error (₹)", data: bpErr, backgroundColor: "rgba(16,185,129,0.65)", borderColor: "#10b981", borderWidth: 1, borderRadius: 3 },
+            { label: "Bear Call Error (₹)", data: bcErr, backgroundColor: "rgba(244,63,94,0.65)", borderColor: "#f43f5e", borderWidth: 1, borderRadius: 3 },
+            { label: "Combined Error (₹)", data: icErr, backgroundColor: "rgba(56,189,248,0.65)", borderColor: "#38bdf8", borderWidth: 1, borderRadius: 3 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, padding: 10, font: { size: 11 } } },
             tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
           },
           scales: {
@@ -763,6 +865,19 @@
     function wireControls() {
       document.getElementById("timeline-slider").addEventListener("input", schedulePayoff);
       document.getElementById("iv-slider").addEventListener("input", schedulePayoff);
+      document.getElementById("iv-slider").addEventListener("change", renderSummaryAndTables);
+      document.querySelectorAll("[data-carry]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.carryRate = parseFloat(btn.dataset.carry);
+          document.querySelectorAll("[data-carry]").forEach((b) => {
+            const on = b === btn;
+            b.style.color = on ? "var(--sky)" : "";
+            b.style.borderColor = on ? "var(--sky-bd)" : "";
+          });
+          renderPayoff();
+          renderSummaryAndTables();
+        });
+      });
       ["chk-bp", "chk-bc", "chk-ic"].forEach((id) => {
         document.getElementById(id).addEventListener("change", renderPayoff);
       });
@@ -785,6 +900,7 @@
         btn.addEventListener("click", () => {
           document.getElementById("iv-slider").value = btn.dataset.iv;
           renderPayoff();
+          renderSummaryAndTables();
         });
       });
     }
