@@ -5,6 +5,63 @@
   "repo_url": "https://github.com/Ganesh-Kumar-B/mytrade_tracker",
   "experiments": [
     {
+      "id": "2027-01-01-iron-condor",
+      "title": "Iron Condor Lab (25600/25700 CE + 25000/24900 PE)",
+      "category": "Iron Condor",
+      "type": "validation",
+      "status": "active",
+      "format": "snapshots_json",
+      "date_added": "2027-01-01",
+      "date_label": "Jan 1 (09:30 → 15:15)",
+      "expiry": "05 JAN 27",
+      "expiry_iso": "2027-01-05",
+      "charges_note": "Dynamic Upstox charges (₹20/order + STT + NSE + SEBI + stamp + GST) · IV 13.4% · r = 0",
+      "thesis": "Intraday Iron Condor vs. individual Bear Call and Bull Put wings — auto-enters Fri Jan 1 at 09:30 IST, auto-closes at 15:15 IST (Target +₹250, SL −₹450 Gross).",
+      "snapshots_json": "./2027-01-01/snapshots.json",
+      "state_json": "./2027-01-01/state.json",
+      "detail_page": "./2027-01-01/",
+      "detail_label": "Iron Condor Lab →",
+      "folder_url": "https://github.com/Ganesh-Kumar-B/mytrade_tracker/tree/main/2027-01-01",
+      "timestamp_col": "timestamp_ist",
+      "spot_col": "spot",
+      "t_days_col": "T_days",
+      "strategies": [
+        {
+          "id": "iron_condor",
+          "label": "Iron Condor (IC)",
+          "legs_short": "25600/25700 CE + 25000/24900 PE",
+          "status": "active",
+          "color": "#818cf8",
+          "pred_color": "#c4b5fd",
+          "actual_pnl_col": "iron_condor_actual_net_pnl",
+          "pred_pnl_col": "iron_condor_pred_net_pnl",
+          "error_inr_col": "iron_condor_error_inr"
+        },
+        {
+          "id": "bear_call",
+          "label": "Bear Call (BCS)",
+          "legs_short": "SELL 25600 CE / BUY 25700 CE",
+          "status": "active",
+          "color": "#22d3ee",
+          "pred_color": "#67e8f9",
+          "actual_pnl_col": "bear_call_actual_net_pnl",
+          "pred_pnl_col": "bear_call_pred_net_pnl",
+          "error_inr_col": "bear_call_error_inr"
+        },
+        {
+          "id": "bull_put",
+          "label": "Bull Put (BPS)",
+          "legs_short": "SELL 25000 PE / BUY 24900 PE",
+          "status": "active",
+          "color": "#f59e0b",
+          "pred_color": "#fde68a",
+          "actual_pnl_col": "bull_put_actual_net_pnl",
+          "pred_pnl_col": "bull_put_pred_net_pnl",
+          "error_inr_col": "bull_put_error_inr"
+        }
+      ]
+    },
+    {
       "id": "2026-12-30-b76-validation",
       "title": "Black-76 Spread Validation",
       "category": "Validation",

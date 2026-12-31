@@ -1114,7 +1114,9 @@
 
         let latestNote = "";
         if (isVal) {
-          latestNote = maeInr != null ? `MAE ${fmtINRAbs(maeInr)} (${(maePts ?? 0).toFixed(2)} pts)` : "No error data";
+          latestNote = maeInr != null
+            ? `MAE ${fmtINRAbs(maeInr)}${errPtsCol ? ` (${(maePts ?? 0).toFixed(2)} pts)` : ""}`
+            : (exp.live_status === "PENDING" ? "Waiting 09:30 IST" : "No error data");
         } else if (noteCol) {
           const rawLastNote = lastRow ? (lastRow[noteCol] || "") : "";
           const fallbackNote = lastValidRow ? (lastValidRow[noteCol] || "") : "";
@@ -1320,9 +1322,12 @@
       grid.innerHTML = filtered.map((exp) => {
         const isSelected = exp.id === state.selectedId;
         const isEnded = exp.status === "ended";
+        const isPending = !isEnded && exp.live_status === "PENDING";
         const statusBadge = isEnded
           ? `<span class="badge badge-ended">✓ Ended</span>`
-          : `<span class="badge badge-live"><span class="dot"></span>Active</span>`;
+          : isPending
+            ? `<span class="badge badge-amber">◷ Pending</span>`
+            : `<span class="badge badge-live"><span class="dot"></span>Active</span>`;
         const catClass =
           exp.type === "validation" ? "badge-amber"
             : exp.category === "Calendar" ? "badge-violet"
@@ -1390,7 +1395,11 @@
 
             <div class="exp-meta-strip tabular">
               <span><strong>${exp.rows.length}</strong> snapshots</span>
-              <span>Spot: <strong>${fmtSpot(exp.entrySpot)}</strong> → <strong>${fmtSpot(exp.latestSpot)}</strong> <span class="muted">${spotMoveText}</span></span>
+              <span>${exp.rows.length
+                ? `Spot: <strong>${fmtSpot(exp.entrySpot)}</strong> → <strong>${fmtSpot(exp.latestSpot)}</strong> <span class="muted">${spotMoveText}</span>`
+                : exp.live_status === "PENDING" && exp.preview_spot != null
+                  ? `Preview Spot: <strong>${fmtSpot(exp.preview_spot)}</strong> · Auto-entry 09:30 IST`
+                  : `Spot: <strong>—</strong>`}</span>
               ${exp.latestTDays != null ? `<span>T: <strong>${exp.latestTDays.toFixed(2)}d</strong></span>` : ""}
             </div>
 
@@ -1450,10 +1459,11 @@
       state.selectedId = exp.id;
 
       const isEnded = exp.status === "ended";
+      const isPending = !isEnded && exp.live_status === "PENDING";
       const isVal = exp.type === "validation";
 
       document.getElementById("inspector-badges").innerHTML = `
-        ${isEnded ? `<span class="badge badge-ended">✓ Ended</span>` : `<span class="badge badge-live"><span class="dot"></span>Active</span>`}
+        ${isEnded ? `<span class="badge badge-ended">✓ Ended</span>` : isPending ? `<span class="badge badge-amber">◷ Pending</span>` : `<span class="badge badge-live"><span class="dot"></span>Active</span>`}
         <span class="badge ${isVal ? "badge-amber" : "badge-sky"}">${escapeHtml(exp.category)}</span>
         <span class="badge badge-ended">${escapeHtml(exp.expiry)}</span>
         <span class="badge badge-ended">${escapeHtml(exp.date_label)}</span>
@@ -1465,7 +1475,11 @@
       if (exp.detail_page) {
         actions.push(`<a class="btn-link btn-primary" href="${escapeHtml(exp.detail_page)}">${escapeHtml(exp.detail_label || "Open Dedicated Page →")}</a>`);
       }
-      actions.push(`<a class="btn-link" href="${escapeHtml(exp.csv)}" target="_blank" rel="noopener">Raw CSV</a>`);
+      if (exp.format === "snapshots_json" && exp.snapshots_json) {
+        actions.push(`<a class="btn-link" href="${escapeHtml(exp.snapshots_json)}" target="_blank" rel="noopener">Raw JSON</a>`);
+      } else if (exp.csv) {
+        actions.push(`<a class="btn-link" href="${escapeHtml(exp.csv)}" target="_blank" rel="noopener">Raw CSV</a>`);
+      }
       if (exp.folder_url) {
         actions.push(`<a class="btn-link" href="${escapeHtml(exp.folder_url)}" target="_blank" rel="noopener">GitHub ↗</a>`);
       }
@@ -1763,24 +1777,58 @@
       const exps = state.config.experiments || [];
       const results = await Promise.allSettled(
         exps.map(async (exp) => {
-          const r = await fetch(`${exp.csv}?_=${Date.now()}`, { cache: "no-store" });
+          const bust = Date.now();
+          if (exp.format === "snapshots_json") {
+            const [snRes, stRes] = await Promise.all([
+              fetch(`${exp.snapshots_json}?_=${bust}`, { cache: "no-store" }),
+              exp.state_json ? fetch(`${exp.state_json}?_=${bust}`, { cache: "no-store" }) : Promise.resolve(null),
+            ]);
+            if (!snRes.ok) throw new Error(`HTTP ${snRes.status}`);
+            const snaps = await snRes.json();
+            const tradeState = stRes && stRes.ok ? await stRes.json() : null;
+            const rows = (Array.isArray(snaps) ? snaps : []).map((sn) => {
+              const row = {
+                [exp.timestamp_col || "timestamp_ist"]: sn.timestamp_ist,
+                [exp.spot_col || "spot"]: sn.spot != null ? String(sn.spot) : "",
+                [exp.t_days_col || "T_days"]: sn.t_days != null ? String(sn.t_days) : "",
+              };
+              (exp.strategies || []).forEach((s) => {
+                const stData = sn.strategies ? sn.strategies[s.id] : null;
+                row[s.actual_pnl_col] = stData && stData.net_pnl != null ? String(stData.net_pnl) : "";
+                if (s.pred_pnl_col) row[s.pred_pnl_col] = stData && stData.theo_net_pnl != null ? String(stData.theo_net_pnl) : "";
+                if (s.error_inr_col) row[s.error_inr_col] = stData && stData.live_vs_theo_diff != null ? String(stData.live_vs_theo_diff) : "";
+              });
+              return row;
+            });
+            return {
+              rows,
+              meta: tradeState ? {
+                live_status: tradeState.status || null,
+                status: tradeState.status === "CLOSED" ? "ended" : exp.status,
+                preview_spot: tradeState.preview_spot ?? null,
+              } : {},
+            };
+          }
+          const r = await fetch(`${exp.csv}?_=${bust}`, { cache: "no-store" });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          return parseCSV(await r.text());
+          return { rows: parseCSV(await r.text()), meta: {} };
         })
       );
 
       state.items = exps.map((exp, i) => {
         const res = results[i];
         if (res.status === "fulfilled") {
-          return enrichExperiment(exp, res.value, null);
+          const mergedExp = { ...exp, ...(res.value.meta || {}) };
+          return enrichExperiment(mergedExp, res.value.rows, null);
         }
         return enrichExperiment(exp, [], res.reason?.message || "Load error");
       });
 
-      // Default selection: first active experiment (or first item)
+      // Default selection: first active experiment with logged snapshots (fallback to first active / first item)
       if (!state.selectedId || !state.items.some((e) => e.id === state.selectedId)) {
+        const firstActiveWithData = state.items.find((e) => e.status === "active" && e.rows.length > 0);
         const firstActive = state.items.find((e) => e.status === "active");
-        state.selectedId = (firstActive || state.items[0] || {}).id || null;
+        state.selectedId = (firstActiveWithData || firstActive || state.items[0] || {}).id || null;
       }
 
       showError(null);
