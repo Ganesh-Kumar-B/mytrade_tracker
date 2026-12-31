@@ -553,7 +553,7 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Interactive Black-76 Payoff Plot (Spot vs. Net P&amp;L ₹)</div>
-          <div class="panel-note" id="dc-payoff-note">Client-side Black-76 (r = 0) · Short 05 JAN / Long 12 JAN · ₹230 RT charges · Live spot marker + actual dots</div>
+          <div class="panel-note" id="dc-payoff-note">Client-side Black-76 (r = 0) · Delta-anchored to entry @ 13.5% IV · ₹230 RT charges · Live spot marker + actual dots</div>
         </div>
 
         <div class="controls-grid">
@@ -616,7 +616,7 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Live P&amp;L Time-Series — Actual vs. Flat IV (13.5%) vs. −1.5% Crush (12.0%)</div>
-          <div class="panel-note">Solid = Actual · Dashed = Flat 13.5% · Dotted = −1.5% IV Crush (12.0%) · Toggle widths above</div>
+          <div class="panel-note">Solid = Actual · Dashed = Flat 13.5% · Dotted = −1.5% IV Crush (12.0%) · Delta-anchored to entry @ 13.5% IV</div>
         </div>
         <div class="chart-wrap-md"><canvas id="dc-ts-chart"></canvas></div>
       </div>
@@ -1107,16 +1107,18 @@
       const tLongEntry = Math.max(0, LONG_EXP_MS - entryMs) / 86400000 / 365;
 
       const debits = {};
+      const b76Debits = {};
       DC_META.forEach((m) => {
+        const modelEntry = calendarDebitPts(entrySpot, m.pe, m.ce, tShortEntry, tLongEntry, BASE_IV_DC);
+        b76Debits[m.id] = modelEntry;
         if (initialized && state.dcEntry.strategies[m.id]?.entry_debit != null) {
           debits[m.id] = Number(state.dcEntry.strategies[m.id].entry_debit);
         } else {
-          // Illustrative Black-76 entry debit at 25,100 (IV 13.5%, r=0) until Thu Dec 31 09:15 IST capture
-          debits[m.id] = calendarDebitPts(entrySpot, m.pe, m.ce, tShortEntry, tLongEntry, BASE_IV_DC);
+          debits[m.id] = modelEntry;
         }
       });
 
-      return { initialized, entryMs, entrySpot, debits };
+      return { initialized, entryMs, entrySpot, debits, b76Debits };
     }
 
     function getCheckedDcIds() {
@@ -1179,7 +1181,7 @@
       document.getElementById("iv-label").textContent = `${shiftStr} (Eff. ${(effIv * 100).toFixed(1)}%)`;
 
       if (!state.dcEntryCtx) state.dcEntryCtx = getEntryContext();
-      const { initialized, debits, entrySpot } = state.dcEntryCtx;
+      const { initialized, b76Debits, entrySpot } = state.dcEntryCtx;
       const checked = getCheckedDcIds();
 
       const lastDcRow = state.dcRows.length ? state.dcRows[state.dcRows.length - 1] : null;
@@ -1192,7 +1194,7 @@
 
       // Create the chart ONCE with zero animation, then update dataset arrays in place
       if (!state.charts.dcPayoff) {
-        const yBounds = computeStableYBounds(debits);
+        const yBounds = computeStableYBounds(b76Debits);
         const datasets = [];
         DC_META.forEach((m) => {
           datasets.push({
@@ -1287,12 +1289,12 @@
         lineDs.hidden = !isVisible;
         dotDs.hidden = !isVisible;
 
-        const entryDebit = debits[m.id];
+        const b76EntryVal = b76Debits[m.id];
         const pts = lineDs.data;
         for (let i = 0; i < PAYOFF_SPOTS.length; i++) {
           const s = PAYOFF_SPOTS[i];
           const val = calendarDebitPts(s, m.pe, m.ce, tShortYrs, tLongYrs, effIv);
-          pts[i].y = (val - entryDebit) * LOT_SIZE - RT_DC;
+          pts[i].y = (val - b76EntryVal) * LOT_SIZE - RT_DC;
         }
 
         if (lastDcRow) {

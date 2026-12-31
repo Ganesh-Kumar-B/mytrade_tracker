@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from datetime import datetime, time as dtime
+from datetime import datetime, time as dtime, timedelta
 import gzip
 import json
 import math
@@ -321,8 +321,8 @@ def run_snapshot(access_token: str, force: bool = False, dry_run: bool = False) 
     timestamp_ist = now_ist.isoformat(timespec="seconds")
 
     if not force and not dry_run:
-        if now_ist > SHORT_EXPIRY_DT:
-            print(f"[{timestamp_ist}] SKIPPED: Short expiry {SHORT_EXPIRY} 15:30 IST has passed.")
+        if now_ist > SHORT_EXPIRY_DT + timedelta(minutes=5):
+            print(f"[{timestamp_ist}] SKIPPED: Short expiry {SHORT_EXPIRY} 15:35 IST has passed.")
             return
         if now_ist.time() < MARKET_OPEN_TIME or now_ist.time() > MARKET_CLOSE_TIME:
             print(f"[{timestamp_ist}] SKIPPED: Outside market hours (09:15-15:35 IST)")
@@ -337,6 +337,9 @@ def run_snapshot(access_token: str, force: bool = False, dry_run: bool = False) 
     )
 
     t_short_days, t_short_yrs, t_long_days, t_long_yrs = times_to_expiry(now_ist)
+    entry_dt = datetime.fromisoformat(entry_data["timestamp_ist"])
+    entry_spot = float(entry_data["spot"])
+    _, t_entry_short_yrs, _, t_entry_long_yrs = times_to_expiry(entry_dt)
     row: dict[str, Any] = {
         "timestamp_ist": timestamp_ist,
         "spot": f"{spot:.2f}",
@@ -347,7 +350,7 @@ def run_snapshot(access_token: str, force: bool = False, dry_run: bool = False) 
     entry_tag = " [AUTO-ENTRY CAPTURED]" if (captured_now and not dry_run) else (" [ENTRY PREVIEW]" if captured_now else "")
     print(
         f"[{timestamp_ist}] Spot={spot:.2f} | T_short={t_short_days:.4f}d | T_long={t_long_days:.4f}d"
-        f" | BaseIV={BASE_IV * 100:.1f}% CrushIV={CRUSH_IV * 100:.1f}%{entry_tag}"
+        f" | BaseIV={BASE_IV * 100:.1f}% CrushIV={CRUSH_IV * 100:.1f}% (delta-anchored){entry_tag}"
     )
 
     for s in STRATEGIES:
@@ -357,12 +360,15 @@ def run_snapshot(access_token: str, force: bool = False, dry_run: bool = False) 
         entry_debit = float(entry_data["strategies"][name]["entry_debit"])
         charges = float(entry_data["strategies"][name].get("charges_rt", RT_CHARGES_BUFFER))
 
+        b76_entry_val = calendar_model_debit(
+            entry_spot, s["pe_strike"], s["ce_strike"], t_entry_short_yrs, t_entry_long_yrs, BASE_IV
+        )
         pred_flat_val = calendar_model_debit(spot, s["pe_strike"], s["ce_strike"], t_short_yrs, t_long_yrs, BASE_IV)
         pred_crush_val = calendar_model_debit(spot, s["pe_strike"], s["ce_strike"], t_short_yrs, t_long_yrs, CRUSH_IV)
 
         actual_net_pnl = (actual_debit - entry_debit) * LOT_SIZE - charges
-        pred_flat_pnl = (pred_flat_val - entry_debit) * LOT_SIZE - charges
-        pred_crush_pnl = (pred_crush_val - entry_debit) * LOT_SIZE - charges
+        pred_flat_pnl = (pred_flat_val - b76_entry_val) * LOT_SIZE - charges
+        pred_crush_pnl = (pred_crush_val - b76_entry_val) * LOT_SIZE - charges
         error_inr = actual_net_pnl - pred_flat_pnl
         status = well_status(spot, s["pe_strike"], s["ce_strike"])
 
