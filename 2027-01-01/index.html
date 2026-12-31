@@ -194,6 +194,60 @@
     .strat-tab.active[data-strat="bull_put"] { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
     .strat-tab.active[data-strat="compare"] { background: var(--sky-bg); color: var(--sky); border-color: var(--sky-bd); }
 
+    /* Cohort Selector Bar */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .cohort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 8px;
+    }
+    .cohort-lbl {
+      font-size: 0.7rem;
+      font-weight: 650;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0 6px;
+    }
+    .cohort-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      font-size: 0.79rem;
+      font-weight: 650;
+      border-radius: var(--radius-sm);
+    }
+    .cohort-btn:hover { color: var(--text); background: var(--surface-2); }
+    .cohort-btn.active { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+    .cohort-row { cursor: pointer; }
+    .cohort-row.active-row { background: rgba(16, 185, 129, 0.08); }
+    .err-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .chart-wrap-sm { position: relative; height: 265px; width: 100%; }
+    .formula-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
     /* KPI Grid */
     .kpi-grid {
       display: grid;
@@ -394,13 +448,21 @@
     <div id="preview-banner" class="banner banner-preview"></div>
     <div id="error-banner" class="banner banner-error"></div>
 
-    <!-- Strategy Selector Tabs -->
-    <nav class="strat-tabs" role="tablist">
-      <button type="button" class="strat-tab active" data-strat="iron_condor">Iron Condor (Combined)</button>
-      <button type="button" class="strat-tab" data-strat="bear_call">Bear Call (25600/25700 CE)</button>
-      <button type="button" class="strat-tab" data-strat="bull_put">Bull Put (25000/24900 PE)</button>
-      <button type="button" class="strat-tab" data-strat="compare">Compare All 3</button>
-    </nav>
+    <!-- Strategy Selector Tabs + Hypothetical Entry-Time Cohort Tabs -->
+    <div class="tabs-bar">
+      <nav class="strat-tabs" role="tablist">
+        <button type="button" class="strat-tab active" data-strat="iron_condor">Iron Condor (Combined)</button>
+        <button type="button" class="strat-tab" data-strat="bear_call">Bear Call (25600/25700 CE)</button>
+        <button type="button" class="strat-tab" data-strat="bull_put">Bull Put (25000/24900 PE)</button>
+        <button type="button" class="strat-tab" data-strat="compare">Compare All 3</button>
+      </nav>
+      <nav class="cohort-bar" aria-label="Entry Time Baseline">
+        <span class="cohort-lbl">Entry Start:</span>
+        <button type="button" class="cohort-btn active" data-cohort="09:30">09:30 IST</button>
+        <button type="button" class="cohort-btn" data-cohort="10:00">10:00 IST</button>
+        <button type="button" class="cohort-btn" data-cohort="10:30">10:30 IST</button>
+      </nav>
+    </div>
 
     <!-- KPI Strip -->
     <section class="kpi-grid tabular" id="kpi-grid"></section>
@@ -539,8 +601,8 @@
     <!-- Live Intraday P&L Time-Series Chart -->
     <section class="panel">
       <div class="panel-header">
-        <div class="panel-title">Live Intraday Net P&amp;L Time-Series (09:30 AM – 03:15 PM IST)</div>
-        <div class="panel-note">Actual logged Net P&amp;L (scaled by lots) + Nifty Spot on right axis · Target band +₹200 to +₹300 · SL −₹450</div>
+        <div class="panel-title">Live Intraday Net P&amp;L — Actual vs. Black-76 Extrapolated (<span id="ts-cohort-lbl">09:30 IST Start</span>)</div>
+        <div class="panel-note">Solid = Actual Net P&amp;L · Dashed = Black-76 (r = 0, IV 13.4%) · Right axis = Nifty Spot · Band +₹200 to +₹300 · SL −₹450</div>
       </div>
       <div class="chart-wrap-md"><canvas id="ts-chart"></canvas></div>
       <div class="muted" id="ts-empty-note" style="display:none; text-align:center; font-size:0.82rem; padding:6px 0;">
@@ -548,11 +610,60 @@
       </div>
     </section>
 
+    <!-- Black-76 Error & Entry-Time Cohort Comparison -->
+    <section class="panel" id="error-panel">
+      <div class="panel-header">
+        <div class="panel-title">Black-76 Prediction Error &amp; Entry-Time Comparison (<span id="err-strat-lbl">Iron Condor</span>)</div>
+        <div class="panel-note">Compare error if entering at <code>09:30 IST</code> vs. <code>10:00 IST</code> vs. <code>10:30 IST</code> (same live snapshots, zero extra API calls)</div>
+      </div>
+
+      <div class="formula-note">
+        <strong>Formula (delta-anchored to selected entry time @ 13.4% IV, r = 0):</strong>
+        <code>Pred Net = Σ (B76(Sₜ, Tₜ) − B76(Sₑ, Tₑ)) × sign × qty − Est Charges</code> ·
+        <code>Error (₹) = Actual Net − Pred Net</code>
+        (<span class="pos">positive</span> = market outperformed B76 · <span class="neg">negative</span> = market underperformed B76)
+      </div>
+
+      <div class="kpi-grid tabular" id="err-kpi-grid"></div>
+
+      <div class="err-grid">
+        <div>
+          <div class="panel-note" style="margin-bottom:6px;"><strong>Error (₹) per Snapshot</strong> — <span id="err-bar-lbl">09:30 IST Start</span></div>
+          <div class="chart-wrap-sm"><canvas id="err-bar-chart"></canvas></div>
+        </div>
+        <div>
+          <div class="panel-note" style="margin-bottom:6px;"><strong>Entry-Time Cohort Error Overlay (₹)</strong> — 09:30 vs 10:00 vs 10:30 IST</div>
+          <div class="chart-wrap-sm"><canvas id="cohort-err-chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th class="left">Entry Cohort</th>
+              <th class="left">Status / Entry</th>
+              <th>Entry Spot</th>
+              <th>Credit (pts)</th>
+              <th>Actual Net (₹)</th>
+              <th>B76 Pred (₹)</th>
+              <th>Latest Err (₹)</th>
+              <th>MAE (₹)</th>
+              <th>Avg Bias (₹)</th>
+              <th>Max |Err| (₹)</th>
+              <th>Corr (r)</th>
+            </tr>
+          </thead>
+          <tbody id="cohort-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Collapsible Snapshot Log Table -->
     <details class="panel" id="snap-details">
       <summary>
         <div>
-          <div class="panel-title">10-Minute Snapshot Log (<code>snapshots.json</code>)</div>
+          <div class="panel-title">10-Minute Snapshot Log (<code>snapshots.json</code> · <span id="snap-cohort-lbl">09:30 IST</span> cohort)</div>
           <div class="panel-note" id="snap-count-note">Reverse chronological · 0 snapshots logged</div>
         </div>
         <span class="badge badge-sky">Toggle Table</span>
@@ -567,10 +678,11 @@
               <th>25700 CE</th>
               <th>25000 PE</th>
               <th>24900 PE</th>
-              <th>IC Net (₹)</th>
-              <th>BCS Net (₹)</th>
-              <th>BPS Net (₹)</th>
-              <th>IC Live − Theo (₹)</th>
+              <th>IC Act (₹)</th>
+              <th>IC Pred (₹)</th>
+              <th>IC Err (₹)</th>
+              <th>BCS Err (₹)</th>
+              <th>BPS Err (₹)</th>
             </tr>
           </thead>
           <tbody id="snap-tbody"></tbody>
@@ -616,14 +728,21 @@
     const PAYOFF_SPOTS = [];
     for (let s = 24400; s <= 26200; s += 20) PAYOFF_SPOTS.push(s);
 
+    const COHORTS = [
+      { id: "09:30", label: "09:30 IST", color: "#818cf8", cutoffMs: Date.parse("2027-01-01T09:30:00+05:30") },
+      { id: "10:00", label: "10:00 IST", color: "#22d3ee", cutoffMs: Date.parse("2027-01-01T10:00:00+05:30") },
+      { id: "10:30", label: "10:30 IST", color: "#f59e0b", cutoffMs: Date.parse("2027-01-01T10:30:00+05:30") },
+    ];
+
     const state = {
       tradeState: null,
       snapshots: [],
       activeStrat: "iron_condor",
+      activeCohort: "09:30",
       lots: 1,
-      charts: { payoff: null, ts: null },
+      charts: { payoff: null, ts: null, errBar: null, cohortErr: null },
       refreshTimer: null,
-      ctx: null, // cached baseline context
+      ctx: null, // cached baseline context for activeCohort
     };
 
     // --- Pure JS Black-76 (r = 0) ---
@@ -710,27 +829,114 @@
       return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} IST`;
     }
 
+    function resolveCohortEntry(cohortId) {
+      const ts = state.tradeState || {};
+      const cMeta = COHORTS.find((c) => c.id === cohortId) || COHORTS[0];
+      const saved = ts.entry_cohorts?.[cohortId];
+      if (saved && saved.entry_timestamp_ist && saved.entry_prices) {
+        const ms = Date.parse(saved.entry_timestamp_ist);
+        return {
+          id: cohortId, label: cMeta.label, color: cMeta.color, cutoffMs: cMeta.cutoffMs, locked: true,
+          entryMs: ms, entryTs: saved.entry_timestamp_ist,
+          entrySpot: Number(saved.entry_spot), entryPrices: saved.entry_prices,
+        };
+      }
+      if (cohortId === "09:30" && (ts.status === "OPEN" || ts.status === "CLOSED") && ts.entry_prices && ts.entry_timestamp_ist) {
+        return {
+          id: cohortId, label: cMeta.label, color: cMeta.color, cutoffMs: cMeta.cutoffMs, locked: true,
+          entryMs: Date.parse(ts.entry_timestamp_ist), entryTs: ts.entry_timestamp_ist,
+          entrySpot: Number(ts.entry_spot), entryPrices: ts.entry_prices,
+        };
+      }
+      // Fallback: derive from first snapshot at/after cutoff
+      const hit = state.snapshots.find((sn) => Date.parse(sn.timestamp_ist) >= cMeta.cutoffMs);
+      if (hit) {
+        return {
+          id: cohortId, label: cMeta.label, color: cMeta.color, cutoffMs: cMeta.cutoffMs, locked: true,
+          entryMs: Date.parse(hit.timestamp_ist), entryTs: hit.timestamp_ist,
+          entrySpot: Number(hit.spot), entryPrices: hit.legs,
+        };
+      }
+      return { id: cohortId, label: cMeta.label, color: cMeta.color, cutoffMs: cMeta.cutoffMs, locked: false };
+    }
+
+    function pearsonCorr(xs, ys) {
+      const n = Math.min(xs.length, ys.length);
+      if (n < 2) return null;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0, dx2 = 0, dy2 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = xs[i] - mx, dy = ys[i] - my;
+        num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+      }
+      if (dx2 <= 1e-12 || dy2 <= 1e-12) return null;
+      return num / Math.sqrt(dx2 * dy2);
+    }
+
+    function computeCohortSeries(cohortId, stratKey, lots) {
+      const ts = state.tradeState || {};
+      const baseIv = Number(ts.base_iv ?? BASE_IV_DEFAULT);
+      const entry = resolveCohortEntry(cohortId);
+      if (!entry.locked) return { entry, points: [], mae: null, bias: null, maxAbs: null, maxAbsTs: null, corr: null, latest: null };
+
+      const tEntryYrs = Math.max(0, EXPIRY_MS - entry.entryMs) / 86400000 / 365;
+      const theoEntry = modelLegPrices(entry.entrySpot, tEntryYrs, baseIv);
+      const snaps = state.snapshots.filter((sn) => Date.parse(sn.timestamp_ist) >= entry.entryMs);
+      const points = snaps.map((sn) => {
+        const ms = Date.parse(sn.timestamp_ist);
+        const tYrs = Math.max(0, EXPIRY_MS - ms) / 86400000 / 365;
+        const theoCurr = modelLegPrices(Number(sn.spot), tYrs, baseIv);
+        const actEv = evalStrat(stratKey, entry.entryPrices, sn.legs, lots);
+        const theoEv = evalStrat(stratKey, theoEntry, theoCurr, lots);
+        return {
+          ts: sn.timestamp_ist, ms, spot: Number(sn.spot), legs: sn.legs,
+          actual: actEv.net, pred: theoEv.net, err: actEv.net - theoEv.net,
+          creditPts: actEv.creditPts,
+        };
+      });
+
+      if (!points.length) {
+        return { entry, points, mae: null, bias: null, maxAbs: null, maxAbsTs: null, corr: null, latest: null };
+      }
+      const errs = points.map((p) => p.err);
+      const mae = errs.reduce((a, b) => a + Math.abs(b), 0) / errs.length;
+      const bias = errs.reduce((a, b) => a + b, 0) / errs.length;
+      let maxPt = points[0];
+      points.forEach((p) => { if (Math.abs(p.err) > Math.abs(maxPt.err)) maxPt = p; });
+      const corr = pearsonCorr(points.map((p) => p.actual), points.map((p) => p.pred));
+      return { entry, points, mae, bias, maxAbs: Math.abs(maxPt.err), maxAbsErr: maxPt.err, maxAbsTs: maxPt.ts, corr, latest: points[points.length - 1] };
+    }
+
     function buildContext() {
       const ts = state.tradeState || {};
       const status = ts.status || "PENDING";
       const baseIv = Number(ts.base_iv ?? BASE_IV_DEFAULT);
+      const cohortEntry = resolveCohortEntry(state.activeCohort);
       const isLive = status === "OPEN" || status === "CLOSED";
+      const useCohortLive = isLive && cohortEntry.locked;
       const lastSnap = state.snapshots.length ? state.snapshots[state.snapshots.length - 1] : null;
 
-      const entrySpot = isLive && ts.entry_spot != null ? Number(ts.entry_spot) : Number(ts.preview_spot ?? PREVIEW_SPOT_DEFAULT);
-      const entryMs = isLive && ts.entry_timestamp_ist ? Date.parse(ts.entry_timestamp_ist) : FRI_OPEN_MS;
-      const tEntryYrs = isLive ? Math.max(0, EXPIRY_MS - entryMs) / 86400000 / 365 : Number(ts.preview_t_days ?? PREVIEW_T_DAYS) / 365;
+      const entrySpot = useCohortLive ? cohortEntry.entrySpot : Number(ts.preview_spot ?? PREVIEW_SPOT_DEFAULT);
+      const entryMs = useCohortLive ? cohortEntry.entryMs : (cohortEntry.cutoffMs || FRI_OPEN_MS);
+      const tEntryYrs = useCohortLive ? Math.max(0, EXPIRY_MS - entryMs) / 86400000 / 365 : Number(ts.preview_t_days ?? PREVIEW_T_DAYS) / 365;
 
       const theoEntryPrices = modelLegPrices(entrySpot, tEntryYrs, baseIv);
-      const entryPrices = isLive && ts.entry_prices ? ts.entry_prices : theoEntryPrices;
+      const entryPrices = useCohortLive ? cohortEntry.entryPrices : theoEntryPrices;
 
       const currSpot = lastSnap ? Number(lastSnap.spot) : entrySpot;
       const currMs = lastSnap ? Date.parse(lastSnap.timestamp_ist) : entryMs;
-      const tCurrYrs = isLive ? Math.max(0, EXPIRY_MS - currMs) / 86400000 / 365 : tEntryYrs;
-      const currPrices = lastSnap ? lastSnap.legs : entryPrices;
+      const tCurrYrs = useCohortLive ? Math.max(0, EXPIRY_MS - currMs) / 86400000 / 365 : tEntryYrs;
+      const currPrices = (useCohortLive && lastSnap) ? lastSnap.legs : entryPrices;
       const theoCurrPrices = modelLegPrices(currSpot, tCurrYrs, baseIv);
 
-      return { status, isLive, baseIv, entrySpot, entryMs, tEntryYrs, entryPrices, theoEntryPrices, currSpot, currMs, tCurrYrs, currPrices, theoCurrPrices, lastSnap };
+      return {
+        status, isLive: useCohortLive, repoLive: isLive, baseIv,
+        cohortId: state.activeCohort, cohortLabel: cohortEntry.label, cohortLocked: cohortEntry.locked,
+        entryTs: useCohortLive ? cohortEntry.entryTs : null,
+        entrySpot, entryMs, tEntryYrs, entryPrices, theoEntryPrices,
+        currSpot, currMs, tCurrYrs, currPrices, theoCurrPrices, lastSnap,
+      };
     }
 
     // --- Custom Chart.js Overlay Plugin: Target Band, SL Line, Vertical Spot Markers ---
@@ -821,13 +1027,24 @@
       }
 
       document.getElementById("hdr-spot").textContent = fmtSpot(ctx.currSpot);
-      document.getElementById("hdr-ts").textContent = ctx.lastSnap ? fmtIST(ctx.lastSnap.timestamp_ist) : (ctx.isLive ? fmtIST(ts.entry_timestamp_ist) : "Preview");
+      document.getElementById("hdr-ts").textContent = ctx.lastSnap ? fmtIST(ctx.lastSnap.timestamp_ist) : (ctx.repoLive ? fmtIST(ts.entry_timestamp_ist) : "Preview");
+
+      // Sync cohort button states
+      document.querySelectorAll(".cohort-btn").forEach((b) => {
+        const ce = resolveCohortEntry(b.dataset.cohort);
+        b.classList.toggle("active", b.dataset.cohort === state.activeCohort);
+        b.textContent = ce.locked ? `${ce.label} ●` : `${ce.label}`;
+      });
 
       const prevBanner = document.getElementById("preview-banner");
-      if (!ctx.isLive) {
+      if (!ctx.repoLive) {
         prevBanner.style.display = "block";
         prevBanner.innerHTML =
-          `<strong>PREVIEW MODE (PENDING):</strong> Waiting for <strong>Fri Jan 1, 2027, 09:30 AM IST</strong> auto-entry. Baseline prices use theoretical Black-76 (<code>Spot 25,310</code>, <code>IV 13.4%</code>, <code>4.0d</code> to expiry, <code>r = 0</code>).`;
+          `<strong>PREVIEW MODE (PENDING):</strong> Waiting for <strong>Fri Jan 1, 2027, 09:30 AM IST</strong> auto-entry. Baseline prices use theoretical Black-76 (<code>Spot 25,310</code>, <code>IV 13.4%</code>, <code>4.0d</code> to expiry, <code>r = 0</code>). Cohort tabs (<code>09:30</code> / <code>10:00</code> / <code>10:30 IST</code>) will lock automatically as each snapshot arrives.`;
+      } else if (!ctx.cohortLocked) {
+        prevBanner.style.display = "block";
+        prevBanner.innerHTML =
+          `<strong>COHORT WAITING (${ctx.cohortLabel}):</strong> Market is live, waiting for the first snapshot at or after <strong>${ctx.cohortLabel}</strong> to lock this hypothetical entry baseline. Showing Black-76 preview until then.`;
       } else {
         prevBanner.style.display = "none";
       }
@@ -847,9 +1064,9 @@
 
       document.getElementById("kpi-grid").innerHTML = `
         <div class="kpi-card">
-          <div class="kpi-label">${STRAT_META[focusKey].name} · Entry</div>
+          <div class="kpi-label">${STRAT_META[focusKey].name} · Entry (${ctx.cohortId})</div>
           <div class="kpi-value sky">${liveEval.creditPts.toFixed(2)} pts</div>
-          <div class="kpi-sub">${ctx.isLive ? fmtIST(ts.entry_timestamp_ist) : "09:30 IST Preview"} · ${fmtINRAbs(liveEval.creditInr)} credit</div>
+          <div class="kpi-sub">${ctx.isLive ? fmtIST(ctx.entryTs) : `${ctx.cohortLabel} Preview`} · ${fmtINRAbs(liveEval.creditInr)} credit</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Gross MTM (${lots}L)</div>
@@ -928,8 +1145,8 @@
       // Live 4-Leg Pricing Table
       document.getElementById("legs-lot-lbl").textContent = `${lots} Lot${lots > 1 ? "s" : ""} = ${lots * LOT_SIZE} qty`;
       document.getElementById("legs-note").textContent = ctx.isLive
-        ? `Entry @ ${fmtIST(ts.entry_timestamp_ist)} IST (${fmtSpot(ctx.entrySpot)}) vs. Current (${fmtSpot(ctx.currSpot)})`
-        : "Black-76 theoretical preview LTPs (Spot 25,310, IV 13.4%, 4.0d)";
+        ? `Cohort ${ctx.cohortLabel} Entry @ ${fmtIST(ctx.entryTs)} IST (${fmtSpot(ctx.entrySpot)}) vs. Current (${fmtSpot(ctx.currSpot)})`
+        : `Black-76 theoretical preview LTPs (${ctx.cohortLabel} waiting · Spot 25,310, IV 13.4%, 4.0d)`;
 
       const qty = lots * LOT_SIZE;
       document.getElementById("legs-tbody").innerHTML = LEGS.map((leg) => {
@@ -1055,16 +1272,19 @@
       updateCurve(2, "bull_put", tYrs, effIv);
       updateCurve(3, focusKey, 0, effIv);
 
-      // Live trail + glowing live marker
-      if (ctx.isLive && state.snapshots.length) {
-        const trail = state.snapshots.map((sn) => {
+      // Live trail + glowing live marker (for selected cohort)
+      const cohortSnaps = ctx.isLive
+        ? state.snapshots.filter((sn) => Date.parse(sn.timestamp_ist) >= ctx.entryMs)
+        : [];
+      if (cohortSnaps.length) {
+        const trail = cohortSnaps.map((sn) => {
           const ev = evalStrat(focusKey, ctx.entryPrices, sn.legs, lots);
           return { x: Number(sn.spot), y: ev.net };
         });
         ch.data.datasets[4].data = trail.slice(0, -1);
         const lastPt = trail[trail.length - 1];
         ch.data.datasets[5].data = [lastPt];
-        ch.data.datasets[5].label = `${STRAT_META[focusKey].short} LIVE NOW`;
+        ch.data.datasets[5].label = `${STRAT_META[focusKey].short} LIVE (${ctx.cohortId})`;
         ch.data.datasets[5].backgroundColor = lastPt.y >= 0 ? "#10b981" : "#f43f5e";
       } else {
         ch.data.datasets[4].data = [];
@@ -1093,31 +1313,55 @@
       `;
     }
 
-    // --- Live Intraday Time-Series Chart + Snapshot Table ---
+    // --- Live Intraday Time-Series Chart + Error Analytics + Cohort Comparison + Snapshot Table ---
     function renderTimeSeriesAndLog() {
-      const snaps = state.snapshots;
       const lots = state.lots;
       const ctx = state.ctx;
       const active = state.activeStrat;
+      const focusKey = active === "compare" ? "iron_condor" : active;
 
-      document.getElementById("ts-empty-note").style.display = snaps.length ? "none" : "block";
-      document.getElementById("snap-count-note").textContent = `Reverse chronological · ${snaps.length} snapshot${snaps.length === 1 ? "" : "s"} logged`;
+      document.getElementById("ts-cohort-lbl").textContent = `${ctx.cohortLabel} Start`;
+      document.getElementById("err-strat-lbl").textContent = active === "compare" ? "Iron Condor (all 3 in bars)" : STRAT_META[focusKey].name;
+      document.getElementById("err-bar-lbl").textContent = `${ctx.cohortLabel} Start`;
+      document.getElementById("snap-cohort-lbl").textContent = ctx.cohortLabel;
 
-      const labels = snaps.map((s) => fmtIST(s.timestamp_ist));
-      const seriesFor = (sk) => snaps.map((s) => evalStrat(sk, ctx.entryPrices, s.legs, lots).net);
+      const cSeries = {
+        iron_condor: computeCohortSeries(state.activeCohort, "iron_condor", lots),
+        bear_call: computeCohortSeries(state.activeCohort, "bear_call", lots),
+        bull_put: computeCohortSeries(state.activeCohort, "bull_put", lots),
+      };
+      const primary = cSeries[focusKey];
+      const pts = primary.points;
+
+      const emptyEl = document.getElementById("ts-empty-note");
+      if (!state.snapshots.length) {
+        emptyEl.style.display = "block";
+        emptyEl.innerHTML = `No live snapshots yet — logging starts automatically on <strong>Fri, Jan 1, 2027 at 09:30 AM IST</strong>.`;
+      } else if (!pts.length) {
+        emptyEl.style.display = "block";
+        emptyEl.innerHTML = `Cohort <strong>${ctx.cohortLabel}</strong> has not locked yet — waiting for first snapshot at/after <strong>${ctx.cohortLabel}</strong>.`;
+      } else {
+        emptyEl.style.display = "none";
+      }
+
+      document.getElementById("snap-count-note").textContent =
+        `Reverse chronological · ${pts.length} snapshot${pts.length === 1 ? "" : "s"} in ${ctx.cohortLabel} cohort (${state.snapshots.length} total)`;
+
+      const labels = pts.map((p) => fmtIST(p.ts));
+      const tsDatasets = [
+        { label: "Iron Condor Actual (₹)", data: cSeries.iron_condor.points.map((p) => p.actual), borderColor: "#818cf8", borderWidth: 2.5, tension: 0.2, pointRadius: 2.6, hidden: !(active === "iron_condor" || active === "compare") },
+        { label: "Iron Condor B76 Pred (₹)", data: cSeries.iron_condor.points.map((p) => p.pred), borderColor: "#c4b5fd", borderDash: [6, 4], borderWidth: 1.8, tension: 0.2, pointRadius: 0, hidden: !(active === "iron_condor" || active === "compare") },
+        { label: "Bear Call Actual (₹)", data: cSeries.bear_call.points.map((p) => p.actual), borderColor: "#22d3ee", borderWidth: 2.2, tension: 0.2, pointRadius: 2.3, hidden: !(active === "bear_call" || active === "compare") },
+        { label: "Bear Call B76 Pred (₹)", data: cSeries.bear_call.points.map((p) => p.pred), borderColor: "#67e8f9", borderDash: [6, 4], borderWidth: 1.7, tension: 0.2, pointRadius: 0, hidden: !(active === "bear_call" || active === "compare") },
+        { label: "Bull Put Actual (₹)", data: cSeries.bull_put.points.map((p) => p.actual), borderColor: "#f59e0b", borderWidth: 2.2, tension: 0.2, pointRadius: 2.3, hidden: !(active === "bull_put" || active === "compare") },
+        { label: "Bull Put B76 Pred (₹)", data: cSeries.bull_put.points.map((p) => p.pred), borderColor: "#fde68a", borderDash: [6, 4], borderWidth: 1.7, tension: 0.2, pointRadius: 0, hidden: !(active === "bull_put" || active === "compare") },
+        { label: "Nifty 50 Spot", data: pts.map((p) => p.spot), yAxisID: "ySpot", borderColor: "rgba(148,163,184,0.55)", borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0, tension: 0.2 },
+      ];
 
       if (state.charts.ts) state.charts.ts.destroy();
       state.charts.ts = new Chart(document.getElementById("ts-chart"), {
         type: "line",
-        data: {
-          labels,
-          datasets: [
-            { label: "Iron Condor Net (₹)", data: seriesFor("iron_condor"), borderColor: "#818cf8", borderWidth: 2.5, tension: 0.2, pointRadius: 2.8, hidden: !(active === "iron_condor" || active === "compare") },
-            { label: "Bear Call Net (₹)", data: seriesFor("bear_call"), borderColor: "#22d3ee", borderWidth: 2.2, tension: 0.2, pointRadius: 2.4, hidden: !(active === "bear_call" || active === "compare") },
-            { label: "Bull Put Net (₹)", data: seriesFor("bull_put"), borderColor: "#f59e0b", borderWidth: 2.2, tension: 0.2, pointRadius: 2.4, hidden: !(active === "bull_put" || active === "compare") },
-            { label: "Nifty 50 Spot", data: snaps.map((s) => Number(s.spot)), yAxisID: "ySpot", borderColor: "rgba(148,163,184,0.55)", borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0, tension: 0.2 },
-          ],
-        },
+        data: { labels, datasets: tsDatasets },
         plugins: [overlayPlugin],
         options: {
           responsive: true,
@@ -1126,7 +1370,7 @@
           interaction: { mode: "index", intersect: false },
           plugins: {
             icOverlay: { targetLow: 200, targetHigh: 300, targetMid: 250, sl: -450, simSpot: null, liveSpot: null },
-            legend: { position: "top", labels: { boxWidth: 12, padding: 12 } },
+            legend: { position: "top", labels: { boxWidth: 12, padding: 10 } },
             tooltip: {
               callbacks: {
                 label: (c) => c.dataset.yAxisID === "ySpot"
@@ -1143,26 +1387,155 @@
         },
       });
 
+      // --- Error KPI Strip (active strategy + active cohort) ---
+      document.getElementById("err-kpi-grid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Mean Abs Error (MAE · ${ctx.cohortId})</div>
+          <div class="kpi-value ${primary.mae != null ? "warn" : "muted"}">${primary.mae != null ? fmtINRAbs(primary.mae) : "—"}</div>
+          <div class="kpi-sub">${pts.length ? `Avg |Actual − B76| over ${pts.length} snaps` : `Waiting ${ctx.cohortLabel}`}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Bias (Actual − B76)</div>
+          <div class="kpi-value ${pnlCls(primary.bias)}">${primary.bias != null ? fmtINR(primary.bias) : "—"}</div>
+          <div class="kpi-sub">${primary.bias == null ? "No snapshots yet" : primary.bias >= 0 ? "Real beat B76 on avg" : "Real trailed B76 on avg"}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Max |Error|</div>
+          <div class="kpi-value ${primary.maxAbs != null ? pnlCls(primary.maxAbsErr) : "muted"}">${primary.maxAbs != null ? fmtINR(primary.maxAbsErr) : "—"}</div>
+          <div class="kpi-sub">${primary.maxAbsTs ? `Peak miss @ ${fmtIST(primary.maxAbsTs)}` : "No snapshots yet"}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pearson Correlation (r)</div>
+          <div class="kpi-value sky">${primary.corr != null ? primary.corr.toFixed(3) : "—"}</div>
+          <div class="kpi-sub">${primary.corr == null ? "Needs ≥ 2 snapshots" : primary.corr >= 0.9 ? "Tracks B76 closely" : primary.corr >= 0.7 ? "Moderate tracking" : "Weak / IV skew shift"}</div>
+        </div>
+      `;
+
+      // --- Error Bar Chart (Actual - Predicted per snapshot) ---
+      const errBarDatasets = active === "compare"
+        ? STRAT_KEYS.map((sk) => ({
+            label: `${STRAT_META[sk].short} Err (₹)`,
+            data: cSeries[sk].points.map((p) => p.err),
+            backgroundColor: `${STRAT_META[sk].color}bb`,
+            borderColor: STRAT_META[sk].color,
+            borderWidth: 1,
+            borderRadius: 3,
+          }))
+        : [{
+            label: `${STRAT_META[focusKey].short} Error (Actual − B76)`,
+            data: pts.map((p) => p.err),
+            backgroundColor: pts.map((p) => p.err >= 0 ? "rgba(16,185,129,0.72)" : "rgba(244,63,94,0.72)"),
+            borderColor: pts.map((p) => p.err >= 0 ? "#10b981" : "#f43f5e"),
+            borderWidth: 1,
+            borderRadius: 3,
+          }];
+
+      if (state.charts.errBar) state.charts.errBar.destroy();
+      state.charts.errBar = new Chart(document.getElementById("err-bar-chart"), {
+        type: "bar",
+        data: { labels, datasets: errBarDatasets },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, padding: 10 } },
+            tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            y: { ticks: { callback: (v) => `₹${v}` }, grid: { color: "rgba(30,42,64,0.75)" } },
+          },
+        },
+      });
+
+      // --- 3-Cohort Error Comparison Overlay (09:30 vs 10:00 vs 10:30 IST) ---
+      const allTimes = state.snapshots.map((sn) => sn.timestamp_ist);
+      const cohortLabels = allTimes.map((t) => fmtIST(t));
+      const cohortStats = COHORTS.map((c) => computeCohortSeries(c.id, focusKey, lots));
+      const cohortDatasets = cohortStats.map((st, idx) => {
+        const byTs = Object.fromEntries(st.points.map((p) => [p.ts, p.err]));
+        const c = COHORTS[idx];
+        return {
+          label: `${c.label} Start${st.mae != null ? ` (MAE ${fmtINRAbs(st.mae)})` : " (pending)"}`,
+          data: allTimes.map((t) => (byTs[t] != null ? byTs[t] : null)),
+          borderColor: c.color,
+          borderWidth: c.id === state.activeCohort ? 2.8 : 1.9,
+          pointRadius: c.id === state.activeCohort ? 2.6 : 1.8,
+          tension: 0.2,
+          spanGaps: false,
+        };
+      });
+
+      if (state.charts.cohortErr) state.charts.cohortErr.destroy();
+      state.charts.cohortErr = new Chart(document.getElementById("cohort-err-chart"), {
+        type: "line",
+        data: { labels: cohortLabels, datasets: cohortDatasets },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, padding: 10 } },
+            tooltip: { callbacks: { label: (c) => c.parsed.y == null ? `${c.dataset.label}: —` : `${c.dataset.label}: ${fmtINR(c.parsed.y)}` } },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            y: { ticks: { callback: (v) => `₹${v}` }, grid: { color: "rgba(30,42,64,0.75)" } },
+          },
+        },
+      });
+
+      // --- 3-Cohort Summary Comparison Table ---
+      document.getElementById("cohort-tbody").innerHTML = cohortStats.map((st, idx) => {
+        const c = COHORTS[idx];
+        const isActive = c.id === state.activeCohort;
+        const lat = st.latest;
+        return `
+          <tr class="cohort-row ${isActive ? "active-row" : ""}" data-pick-cohort="${c.id}">
+            <td class="left"><span style="display:inline-flex;align-items:center;gap:7px;"><span class="swatch" style="background:${c.color};"></span><strong>${c.label}</strong>${isActive ? ' <span class="badge badge-target">Active</span>' : ""}</span></td>
+            <td class="left">${st.entry.locked ? fmtIST(st.entry.entryTs) : `<span class="badge badge-pending">Waiting</span>`}</td>
+            <td>${st.entry.locked ? fmtSpot(st.entry.entrySpot) : "—"}</td>
+            <td>${lat ? lat.creditPts.toFixed(2) : "—"}</td>
+            <td class="${pnlCls(lat?.actual)}">${lat ? fmtINR(lat.actual) : "—"}</td>
+            <td class="muted">${lat ? fmtINR(lat.pred) : "—"}</td>
+            <td class="${pnlCls(lat?.err)}">${lat ? `<strong>${fmtINR(lat.err)}</strong>` : "—"}</td>
+            <td class="${st.mae != null ? "warn" : "muted"}">${st.mae != null ? fmtINRAbs(st.mae) : "—"}</td>
+            <td class="${pnlCls(st.bias)}">${st.bias != null ? fmtINR(st.bias) : "—"}</td>
+            <td class="${st.maxAbs != null ? pnlCls(st.maxAbsErr) : "muted"}">${st.maxAbs != null ? fmtINRAbs(st.maxAbs) : "—"}</td>
+            <td class="sky">${st.corr != null ? st.corr.toFixed(3) : "—"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-pick-cohort]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          state.activeCohort = tr.dataset.pickCohort;
+          renderAll();
+        });
+      });
+
+      // --- Collapsible Snapshot Log Table (with Actual / Pred / Err for selected cohort) ---
       const tbody = document.getElementById("snap-tbody");
-      if (!snaps.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="left muted" style="padding:16px;text-align:center;">Waiting for first Fri Jan 1, 2027 09:30 AM IST snapshot…</td></tr>`;
+      if (!pts.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="left muted" style="padding:16px;text-align:center;">Waiting for first ${ctx.cohortLabel} snapshot…</td></tr>`;
       } else {
-        tbody.innerHTML = [...snaps].reverse().map((sn) => {
-          const ic = sn.strategies?.iron_condor;
-          const bcs = sn.strategies?.bear_call;
-          const bps = sn.strategies?.bull_put;
+        const icPts = cSeries.iron_condor.points;
+        const bcsPts = cSeries.bear_call.points;
+        const bpsPts = cSeries.bull_put.points;
+        tbody.innerHTML = [...icPts].reverse().map((p, rIdx) => {
+          const i = icPts.length - 1 - rIdx;
           return `
             <tr>
-              <td class="left">${fmtIST(sn.timestamp_ist)}</td>
-              <td>${fmtSpot(Number(sn.spot))}</td>
-              <td>${Number(sn.legs.ce_25600_sell).toFixed(2)}</td>
-              <td>${Number(sn.legs.ce_25700_buy).toFixed(2)}</td>
-              <td>${Number(sn.legs.pe_25000_sell).toFixed(2)}</td>
-              <td>${Number(sn.legs.pe_24900_buy).toFixed(2)}</td>
-              <td class="${pnlCls(ic?.net_pnl)}"><strong>${fmtINR(ic?.net_pnl)}</strong></td>
-              <td class="${pnlCls(bcs?.net_pnl)}">${fmtINR(bcs?.net_pnl)}</td>
-              <td class="${pnlCls(bps?.net_pnl)}">${fmtINR(bps?.net_pnl)}</td>
-              <td class="${pnlCls(ic?.live_vs_theo_diff)}">${fmtINR(ic?.live_vs_theo_diff)}</td>
+              <td class="left">${fmtIST(p.ts)}</td>
+              <td>${fmtSpot(p.spot)}</td>
+              <td>${Number(p.legs.ce_25600_sell).toFixed(2)}</td>
+              <td>${Number(p.legs.ce_25700_buy).toFixed(2)}</td>
+              <td>${Number(p.legs.pe_25000_sell).toFixed(2)}</td>
+              <td>${Number(p.legs.pe_24900_buy).toFixed(2)}</td>
+              <td class="${pnlCls(p.actual)}"><strong>${fmtINR(p.actual)}</strong></td>
+              <td class="muted">${fmtINR(p.pred)}</td>
+              <td class="${pnlCls(p.err)}">${fmtINR(p.err)}</td>
+              <td class="${pnlCls(bcsPts[i]?.err)}">${fmtINR(bcsPts[i]?.err)}</td>
+              <td class="${pnlCls(bpsPts[i]?.err)}">${fmtINR(bpsPts[i]?.err)}</td>
             </tr>
           `;
         }).join("");
@@ -1191,6 +1564,13 @@
         btn.addEventListener("click", () => {
           state.activeStrat = btn.dataset.strat;
           document.querySelectorAll(".strat-tab").forEach((b) => b.classList.toggle("active", b === btn));
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll(".cohort-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeCohort = btn.dataset.cohort;
           renderAll();
         });
       });

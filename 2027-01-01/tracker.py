@@ -38,6 +38,11 @@ EXPIRY_DATE = "2027-01-05"
 EXPIRY_DT = datetime(2027, 1, 5, 15, 30, 0, tzinfo=IST)
 ENTRY_DT = datetime(2027, 1, 1, 9, 30, 0, tzinfo=IST)
 EXIT_DT = datetime(2027, 1, 1, 15, 15, 0, tzinfo=IST)
+ENTRY_COHORTS: list[tuple[str, datetime]] = [
+    ("09:30", datetime(2027, 1, 1, 9, 30, 0, tzinfo=IST)),
+    ("10:00", datetime(2027, 1, 1, 10, 0, 0, tzinfo=IST)),
+    ("10:30", datetime(2027, 1, 1, 10, 30, 0, tzinfo=IST)),
+]
 
 LOT_SIZE = 65
 BASE_LOTS = 1
@@ -368,6 +373,41 @@ def run_snapshot(access_token: str | None, force: bool = False, dry_run: bool = 
         for sname in STRATEGIES
     }
 
+    # Lock and evaluate hypothetical entry-time cohorts (09:30, 10:00, 10:30 IST)
+    entry_cohorts = state.setdefault("entry_cohorts", {label: None for label, _ in ENTRY_COHORTS})
+    for label, cutoff_dt in ENTRY_COHORTS:
+        if entry_cohorts.get(label) is None and now_ist >= cutoff_dt:
+            if label == "09:30":
+                entry_cohorts[label] = {
+                    "entry_timestamp_ist": entry_ts,
+                    "entry_spot": entry_spot,
+                    "entry_prices": entry_ltps,
+                }
+            else:
+                entry_cohorts[label] = {
+                    "entry_timestamp_ist": ts_ist,
+                    "entry_spot": round(spot, 2),
+                    "entry_prices": {lid: round(val, 2) for lid, val in curr_ltps.items()},
+                }
+
+    cohort_results: dict[str, dict[str, Any]] = {}
+    for label, _ in ENTRY_COHORTS:
+        cinfo = entry_cohorts.get(label)
+        if not cinfo:
+            continue
+        c_spot = float(cinfo["entry_spot"])
+        c_dt = datetime.fromisoformat(str(cinfo["entry_timestamp_ist"]))
+        c_prices = {k: float(v) for k, v in cinfo["entry_prices"].items()}
+        _, t_c_yrs = t_years_to_expiry(c_dt)
+        c_theo_entry = {
+            leg["id"]: black76_price(c_spot, leg["strike"], t_c_yrs, iv, leg["option_type"])
+            for leg in LEGS
+        }
+        cohort_results[label] = {
+            sname: eval_strategy(sname, c_prices, curr_ltps, c_theo_entry, theo_curr_prices, lots=BASE_LOTS)
+            for sname in STRATEGIES
+        }
+
     snap: dict[str, Any] = {
         "timestamp_ist": ts_ist,
         "spot": round(spot, 2),
@@ -375,6 +415,7 @@ def run_snapshot(access_token: str | None, force: bool = False, dry_run: bool = 
         "legs": {lid: round(curr_ltps[lid], 2) for lid in [l["id"] for l in LEGS]},
         "theo_legs": {lid: round(theo_curr_prices[lid], 2) for lid in [l["id"] for l in LEGS]},
         "strategies": strat_results,
+        "cohorts": cohort_results,
     }
 
     tag = " [AUTO-ENTRY]" if just_entered else ""
@@ -384,6 +425,12 @@ def run_snapshot(access_token: str | None, force: bool = False, dry_run: bool = 
             f"  {sname:<12} | Gross={res['gross_mtm']:+8.2f} | Chg={res['charges']:6.2f} | "
             f"Net={res['net_pnl']:+8.2f} | TheoNet={res['theo_net_pnl']:+8.2f} | Diff={res['live_vs_theo_diff']:+7.2f}"
         )
+    if cohort_results:
+        summary = " | ".join(
+            f"{lbl}: IC err={cohort_results[lbl]['iron_condor']['live_vs_theo_diff']:+.2f}"
+            for lbl in cohort_results
+        )
+        print(f"  Cohorts -> {summary}")
 
     if dry_run:
         print("DRY RUN OK — no files modified.")
