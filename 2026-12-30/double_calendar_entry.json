@@ -1,9 +1,7 @@
 {
-  "initialized": false,
-  "status": "pending_first_market_snapshot",
-  "timestamp_ist": null,
-  "spot": null,
-  "reference_spot": 25100.0,
+  "initialized": true,
+  "timestamp_ist": "2026-12-31T09:20:29+05:30",
+  "spot": 25095.3,
   "short_expiry": "2027-01-05",
   "short_expiry_ist": "2027-01-05T15:30:00+05:30",
   "long_expiry": "2027-01-12",
@@ -11,31 +9,46 @@
   "lot_size": 65,
   "round_trip_charges": 230.0,
   "base_iv": 0.135,
-  "crush_iv": 0.120,
+  "crush_iv": 0.12,
   "strategies": {
     "dc_150": {
       "width": 150,
       "pe_strike": 24950,
       "ce_strike": 25250,
       "charges_rt": 230.0,
-      "legs": null,
-      "entry_debit": null
+      "legs": {
+        "pe_short": 78.85,
+        "pe_long": 138.2,
+        "ce_short": 93.5,
+        "ce_long": 182.55
+      },
+      "entry_debit": 148.4
     },
     "dc_200": {
       "width": 200,
       "pe_strike": 24900,
       "ce_strike": 25300,
       "charges_rt": 230.0,
-      "legs": null,
-      "entry_debit": null
+      "legs": {
+        "pe_short": 65.15,
+        "pe_long": 122.6,
+        "ce_short": 76.65,
+        "ce_long": 164.05
+      },
+      "entry_debit": 144.85
     },
     "dc_250": {
       "width": 250,
       "pe_strike": 24850,
       "ce_strike": 25350,
       "charges_rt": 230.0,
-      "legs": null,
-      "entry_debit": null
+      "legs": {
+        "pe_short": 53.5,
+        "pe_long": 108.35,
+        "ce_short": 62.35,
+        "ce_long": 144.5
+      },
+      "entry_debit": 137.0
     }
   }
 }
