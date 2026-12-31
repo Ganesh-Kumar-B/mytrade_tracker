@@ -39,3 +39,4 @@ timestamp_ist,spot,double_calendar_dec29_jan05_gross,double_calendar_dec29_jan05
 2026-12-29T15:30:42+05:30,25223.45,-708.50,-811.50,IN TENT,-692.25,-795.25,IN TENT,double_calendar_jan05_jan12 (-795.25)
 2026-12-31T09:20:28+05:30,25093.45,,,EXPIRED (2026-12-29),-1456.00,-1559.00,ALERT: BELOW TENT (< 25200),double_calendar_jan05_jan12 (-1559.00)
 2026-12-31T09:30:56+05:30,25126.50,,,EXPIRED (2026-12-29),-903.50,-1006.50,ALERT: BELOW TENT (< 25200),double_calendar_jan05_jan12 (-1006.50)
+2026-12-31T09:40:26+05:30,25075.20,,,EXPIRED (2026-12-29),-1576.25,-1679.25,ALERT: BELOW TENT (< 25200),double_calendar_jan05_jan12 (-1679.25)
