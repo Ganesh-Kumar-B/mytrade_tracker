@@ -301,7 +301,7 @@
     <section class="panel">
       <div class="panel-header">
         <div class="panel-title">Interactive Black-76 Payoff Plot (Spot vs. Net P&amp;L ₹)</div>
-        <div class="panel-note">Client-side Black-76 (r = 0) · Base IV 12.5% · Expiry 05 JAN 27 · Live spot marker + actual dots</div>
+        <div class="panel-note">Client-side Black-76 · Delta-anchored to entry @ 12.5% IV · Expiry 05 JAN 27 · Live spot marker + actual dots</div>
       </div>
 
       <div class="controls-grid">
@@ -646,13 +646,17 @@
       const bpPts = ch.data.datasets[0].data;
       const bcPts = ch.data.datasets[2].data;
       const icPts = ch.data.datasets[4].data;
+      const tEntryYrs = Math.max(0, EXP_MS - START_MS) / 86400000 / 365;
+      const FEntry = state.entrySpot * Math.exp(state.carryRate * tEntryYrs);
+      const bpEntryB76 = black76Price(FEntry, 25100, tEntryYrs, BASE_IV, "PE") - black76Price(FEntry, 25050, tEntryYrs, BASE_IV, "PE");
+      const bcEntryB76 = black76Price(FEntry, 25600, tEntryYrs, BASE_IV, "CE") - black76Price(FEntry, 25650, tEntryYrs, BASE_IV, "CE");
       for (let i = 0; i < SPOTS.length; i++) {
         const s = SPOTS[i];
         const F = s * Math.exp(state.carryRate * tYrs);
         const bpSpread = black76Price(F, 25100, tYrs, effIv, "PE") - black76Price(F, 25050, tYrs, effIv, "PE");
         const bcSpread = black76Price(F, 25600, tYrs, effIv, "CE") - black76Price(F, 25650, tYrs, effIv, "CE");
-        const bpY = (state.bpCredit - bpSpread) * LOT_SIZE - state.bpCharges;
-        const bcY = (state.bcCredit - bcSpread) * LOT_SIZE - state.bcCharges;
+        const bpY = (bpEntryB76 - bpSpread) * LOT_SIZE - state.bpCharges;
+        const bcY = (bcEntryB76 - bcSpread) * LOT_SIZE - state.bcCharges;
         bpPts[i].y = bpY;
         bcPts[i].y = bcY;
         icPts[i].y = bpY + bcY;
@@ -747,7 +751,12 @@
       const effIv = Math.max(0.02, BASE_IV + ivShift / 100);
       const r = state.carryRate;
       document.getElementById("val-note").textContent =
-        `Solid = Actual · Dashed = Black-76 (IV ${(effIv * 100).toFixed(1)}%, r = ${(r * 100).toFixed(1)}%)`;
+        `Solid = Actual · Dashed = Black-76 (IV ${(effIv * 100).toFixed(1)}%, r = ${(r * 100).toFixed(1)}%) · Delta-anchored to entry @ 12.5% IV`;
+
+      const tEntryYrs = Math.max(0, EXP_MS - START_MS) / 86400000 / 365;
+      const FEntry = state.entrySpot * Math.exp(r * tEntryYrs);
+      const bpEntryB76 = black76Price(FEntry, 25100, tEntryYrs, BASE_IV, "PE") - black76Price(FEntry, 25050, tEntryYrs, BASE_IV, "PE");
+      const bcEntryB76 = black76Price(FEntry, 25600, tEntryYrs, BASE_IV, "CE") - black76Price(FEntry, 25650, tEntryYrs, BASE_IV, "CE");
 
       const labels = state.rows.map((rRow) => fmtLabel(rRow.timestamp_ist));
       const bpAct = [], bcAct = [], bpPred = [], bcPred = [], icAct = [], icPred = [];
@@ -758,8 +767,8 @@
         const F = spot * Math.exp(r * tYrs);
         const aBp = parseNum(row.bull_put_spread_25100_net);
         const aBc = parseNum(row.bear_call_spread_25600_net);
-        const pBp = (state.bpCredit - (black76Price(F, 25100, tYrs, effIv, "PE") - black76Price(F, 25050, tYrs, effIv, "PE"))) * LOT_SIZE - state.bpCharges;
-        const pBc = (state.bcCredit - (black76Price(F, 25600, tYrs, effIv, "CE") - black76Price(F, 25650, tYrs, effIv, "CE"))) * LOT_SIZE - state.bcCharges;
+        const pBp = (bpEntryB76 - (black76Price(F, 25100, tYrs, effIv, "PE") - black76Price(F, 25050, tYrs, effIv, "PE"))) * LOT_SIZE - state.bpCharges;
+        const pBc = (bcEntryB76 - (black76Price(F, 25600, tYrs, effIv, "CE") - black76Price(F, 25650, tYrs, effIv, "CE"))) * LOT_SIZE - state.bcCharges;
         bpAct.push(aBp); bcAct.push(aBc);
         bpPred.push(pBp); bcPred.push(pBc);
         icAct.push(aBp != null && aBc != null ? aBp + aBc : null);

@@ -409,7 +409,7 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Interactive Bear Call Credit Spread Payoff (Spot vs. Net P&amp;L ₹)</div>
-          <div class="panel-note">Client-side Black-76 (r = 0) · Base IV 12.5% · Expiry 05 JAN 27 · ₹115 RT charges · Live spot marker + actual dots</div>
+          <div class="panel-note">Client-side Black-76 (r = 0) · Delta-anchored to entry @ 12.5% IV · ₹115 RT charges · Live spot marker + actual dots</div>
         </div>
 
         <div class="controls-grid">
@@ -507,7 +507,7 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Actual vs. Predicted Net P&amp;L (₹)</div>
-          <div class="panel-note">Solid = Actual Market LTP · Dashed = Black-76 (12.5% IV, r = 0) · ₹115 RT charges</div>
+          <div class="panel-note">Solid = Actual Market LTP · Dashed = Black-76 (12.5% IV, r = 0) · Delta-anchored to entry @ 12.5% IV · ₹115 RT charges</div>
         </div>
         <div class="chart-wrap-md"><canvas id="sp-pnl-chart"></canvas></div>
       </div>
@@ -952,6 +952,7 @@
       }
 
       const chart = state.charts.spPayoff;
+      const tEntrySpYrs = Math.max(0, SHORT_EXP_MS - SP_START_MS) / 86400000 / 365;
       SP_META.forEach((m, idx) => {
         const lineDs = chart.data.datasets[idx * 2];
         const dotDs = chart.data.datasets[idx * 2 + 1];
@@ -959,11 +960,12 @@
         lineDs.hidden = !isVisible;
         dotDs.hidden = !isVisible;
 
+        const b76EntrySpread = black76Price(25260, m.sell, tEntrySpYrs, BASE_IV_SP, "CE") - black76Price(25260, m.buy, tEntrySpYrs, BASE_IV_SP, "CE");
         const pts = lineDs.data;
         for (let i = 0; i < SP_SPOTS.length; i++) {
           const s = SP_SPOTS[i];
           const spreadVal = black76Price(s, m.sell, tYrs, effIv, "CE") - black76Price(s, m.buy, tYrs, effIv, "CE");
-          pts[i].y = (m.credit - spreadVal) * LOT_SIZE - RT_SP;
+          pts[i].y = (b76EntrySpread - spreadVal) * LOT_SIZE - RT_SP;
         }
 
         if (lastRow) {

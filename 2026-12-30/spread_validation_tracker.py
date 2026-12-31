@@ -286,25 +286,35 @@ def evaluate_snapshot(
         "spot": f"{spot:.2f}",
         "T_days": f"{t_days:.6f}",
     }
-    lines: list[str] = [f"[{timestamp_ist}] Spot={spot:.2f} | T={t_days:.4f}d | IV={base_iv * 100:.1f}%"]
+    lines: list[str] = [f"[{timestamp_ist}] Spot={spot:.2f} | T={t_days:.4f}d | IV={base_iv * 100:.1f}% (delta-anchored)"]
+
+    # Common baseline timestamp (row 1 of summary_log.csv: 2026-12-30T11:30:00+05:30 @ 25260.00)
+    # so both strategies start at exact -115.00 net P&L (error = 0.00) on entry.
+    anchor_dt = datetime.fromisoformat(entries["50spread"]["timestamp_ist"])
+    _, t_anchor_yrs = time_to_expiry(anchor_dt)
 
     for s in STRATEGIES:
         name = s["name"]
         entry_cfg = entries[name]
         entry_credit = float(entry_cfg["entry_credit"])
+        entry_spot = float(entry_cfg["spot"])
         charges_rt = float(entry_cfg.get("charges_rt", RT_CHARGES_BUFFER))
 
         sell_ltp = ltps[(s["sell_strike"], s["option_type"])]
         buy_ltp = ltps[(s["buy_strike"], s["option_type"])]
         actual_spread_pts = sell_ltp - buy_ltp
 
+        b76_entry_pts = (
+            black76_call(entry_spot, s["sell_strike"], t_anchor_yrs, base_iv)
+            - black76_call(entry_spot, s["buy_strike"], t_anchor_yrs, base_iv)
+        )
         pred_sell = black76_call(spot, s["sell_strike"], t_years, base_iv)
         pred_buy = black76_call(spot, s["buy_strike"], t_years, base_iv)
         pred_spread_pts = pred_sell - pred_buy
 
         error_pts = actual_spread_pts - pred_spread_pts
         actual_net_pnl = (entry_credit - actual_spread_pts) * LOT_SIZE - charges_rt
-        pred_net_pnl = (entry_credit - pred_spread_pts) * LOT_SIZE - charges_rt
+        pred_net_pnl = (b76_entry_pts - pred_spread_pts) * LOT_SIZE - charges_rt
         error_inr = actual_net_pnl - pred_net_pnl
 
         prior_abs_errors[name].append(abs(error_inr))
