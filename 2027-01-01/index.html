@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027-01-01 Iron Condor Lab — NIFTY 05 JAN 27</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0f1623;
+      --surface-2: #151e30;
+      --surface-3: #1b273d;
+      --border: #1e2a40;
+      --border-hi: #2d4060;
+      --text: #e8edf5;
+      --muted: #8ea0ba;
+      --dim: #64748b;
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.14);
+      --indigo-bd: rgba(129, 140, 248, 0.38);
+      --cyan: #22d3ee;
+      --cyan-bg: rgba(34, 211, 238, 0.12);
+      --cyan-bd: rgba(34, 211, 238, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-bd: rgba(245, 158, 11, 0.35);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-bd: rgba(16, 185, 129, 0.35);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-bd: rgba(244, 63, 94, 0.35);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-bd: rgba(56, 189, 248, 0.35);
+      --radius: 13px;
+      --radius-sm: 9px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(1100px 460px at 8% -5%, rgba(129, 140, 248, 0.10), transparent 60%),
+        radial-gradient(900px 420px at 92% -10%, rgba(34, 211, 238, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 20px 18px 56px;
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .pos { color: var(--emerald); }
+    .neg { color: var(--rose); }
+    .warn { color: var(--amber); }
+    .sky { color: var(--sky); }
+    .indigo { color: var(--indigo); }
+    .cyan { color: var(--cyan); }
+    .muted { color: var(--muted); }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 5px; }
+    .brand-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    h1 { font-size: 1.4rem; font-weight: 750; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.84rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .badge-pending { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+    .badge-open { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+    .badge-closed { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+    .badge-sky { background: var(--sky-bg); color: var(--sky); border-color: var(--sky-bd); }
+    .badge-indigo { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-bd); }
+    .badge-target { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
+    .badge-sl { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-bd); }
+
+    .dot-pulse {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald); animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .spot-chip {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+    }
+    .spot-chip .lbl { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .spot-chip .val { font-size: 1.05rem; font-weight: 700; }
+
+    button {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hi);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    button:hover { background: var(--surface-3); border-color: var(--sky-bd); }
+    .btn-accent { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-bd); }
+    .btn-accent:hover { background: rgba(129, 140, 248, 0.24); }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.79rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      border: 1px solid transparent;
+    }
+    .banner-preview { background: var(--amber-bg); color: #fde68a; border-color: var(--amber-bd); }
+    .banner-error { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-bd); }
+
+    /* Strategy Selector Tabs */
+    .strat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      width: fit-content;
+    }
+    .strat-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 15px;
+      font-size: 0.82rem;
+      font-weight: 650;
+      border-radius: var(--radius-sm);
+    }
+    .strat-tab:hover { color: var(--text); background: var(--surface-2); }
+    .strat-tab.active[data-strat="iron_condor"] { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-bd); }
+    .strat-tab.active[data-strat="bear_call"] { background: var(--cyan-bg); color: var(--cyan); border-color: var(--cyan-bd); }
+    .strat-tab.active[data-strat="bull_put"] { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+    .strat-tab.active[data-strat="compare"] { background: var(--sky-bg); color: var(--sky); border-color: var(--sky-bd); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 650; }
+    .kpi-value { font-size: 1.38rem; font-weight: 750; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); }
+
+    /* Margin Bar */
+    .margin-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .margin-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .margin-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .margin-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .panel-title { font-size: 1.02rem; font-weight: 700; }
+    .panel-note { font-size: 0.78rem; color: var(--muted); }
+
+    /* Interactive Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .ctrl-box { display: flex; flex-direction: column; gap: 7px; }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.73rem;
+      font-weight: 650;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ctrl-val { color: var(--sky); font-size: 0.82rem; text-transform: none; letter-spacing: 0; }
+    input[type="range"] { width: 100%; accent-color: #818cf8; cursor: pointer; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .preset-btn { font-size: 0.7rem; padding: 4px 8px; border-radius: 6px; background: var(--surface); color: var(--muted); }
+    .preset-btn.active { background: var(--indigo-bg); color: var(--indigo); border-color: var(--indigo-bd); }
+
+    .sim-readout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 10px 13px;
+      background: rgba(8, 12, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-wrap { position: relative; height: 375px; width: 100%; }
+    .chart-wrap-md { position: relative; height: 310px; width: 100%; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; white-space: nowrap; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: right; }
+    th.left, td.left { text-align: left; }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+    .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    details.panel summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    details.panel summary::-webkit-details-marker { display: none; }
+    details.panel[open] summary { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+    .charges-detail {
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    footer { text-align: center; font-size: 0.77rem; color: var(--dim); padding-top: 8px; }
+    a { color: var(--sky); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 700px) {
+      body { padding: 14px 10px 42px; }
+      .chart-wrap { height: 290px; }
+      .chart-wrap-md { height: 250px; }
+      .strat-tabs { width: 100%; }
+      .strat-tab { flex: 1 1 46%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-row">
+          <a href="../" class="badge badge-sky">← All Experiments Hub</a>
+          <h1>2027-01-01 Iron Condor Lab</h1>
+          <span class="badge badge-indigo">NIFTY 05 JAN 27</span>
+          <span class="badge badge-pending" id="status-badge">PENDING</span>
+        </div>
+        <div class="subtitle" id="header-subtitle">
+          IC: <code>25600/25700 CE</code> + <code>25000/24900 PE</code> · Auto-entry <code>Fri Jan 1, 09:30 IST</code> · Auto-close <code>15:15 IST</code>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="spot-chip tabular">
+          <span class="lbl">Nifty 50</span>
+          <span class="val" id="hdr-spot">—</span>
+          <span class="muted" id="hdr-ts" style="font-size:0.72rem;"></span>
+        </div>
+        <label class="toggle-label">
+          <input type="checkbox" id="auto-refresh" checked />
+          Auto 60s
+        </label>
+        <button type="button" id="refresh-btn">Refresh</button>
+      </div>
+    </header>
+
+    <div id="preview-banner" class="banner banner-preview"></div>
+    <div id="error-banner" class="banner banner-error"></div>
+
+    <!-- Strategy Selector Tabs -->
+    <nav class="strat-tabs" role="tablist">
+      <button type="button" class="strat-tab active" data-strat="iron_condor">Iron Condor (Combined)</button>
+      <button type="button" class="strat-tab" data-strat="bear_call">Bear Call (25600/25700 CE)</button>
+      <button type="button" class="strat-tab" data-strat="bull_put">Bull Put (25000/24900 PE)</button>
+      <button type="button" class="strat-tab" data-strat="compare">Compare All 3</button>
+    </nav>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid tabular" id="kpi-grid"></section>
+
+    <!-- Margin Utilization Bar -->
+    <section class="margin-box tabular">
+      <div class="margin-head">
+        <span><strong>Est. Margin Utilization</strong> <span class="muted" id="margin-desc"></span></span>
+        <span id="margin-val"><strong>—</strong> / ₹1,55,000</span>
+      </div>
+      <div class="margin-track">
+        <div class="margin-fill" id="margin-fill" style="width:0%; background:#10b981;"></div>
+      </div>
+      <div id="margin-warn" style="display:none; font-size:0.78rem; color:var(--rose); font-weight:600;"></div>
+    </section>
+
+    <!-- Dynamic Charges Breakdown Strip -->
+    <div class="charges-detail tabular" id="charges-strip">Charges breakdown loading…</div>
+
+    <!-- Compare All 3 Summary Table -->
+    <section class="panel" id="compare-panel">
+      <div class="panel-header">
+        <div class="panel-title">Side-by-Side Strategy Summary (<span id="sum-lot-lbl">1 Lot = 65 qty</span>)</div>
+        <div class="panel-note">Dynamic Upstox charges: flat ₹20/order + 0.15% sell STT + 0.03553% NSE + SEBI + stamp + 18% GST</div>
+      </div>
+      <div class="table-wrap">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th class="left">Strategy</th>
+              <th>Entry Credit (pts / ₹)</th>
+              <th>Gross MTM (₹)</th>
+              <th>Charges (₹)</th>
+              <th>Net P&amp;L (₹)</th>
+              <th>Theo B76 Net (₹)</th>
+              <th>Diff (Live − Theo)</th>
+              <th class="left">Target / SL Flags</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live 4-Leg Pricing Table -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">4-Leg Option Pricing (<span id="legs-lot-lbl">1 Lot = 65 qty</span>)</div>
+        <div class="panel-note" id="legs-note">Entry LTP (09:30 IST) vs. Current LTP</div>
+      </div>
+      <div class="table-wrap">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th class="left">Strike</th>
+              <th class="left">Action</th>
+              <th>Entry LTP</th>
+              <th>Current LTP</th>
+              <th>Point Change</th>
+              <th>Leg P&amp;L (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="legs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive Payoff Chart -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Interactive Payoff Chart — Theoretical vs. Live "As It Is Happening"</div>
+        <div class="panel-note">Black-76 (r = 0) · Indigo = IC · Cyan = Bear Call · Amber = Bull Put · Dashed = Expiry · Green band = +₹200 to +₹300 · Rose line = −₹450 SL</div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>Lot Size (1–6)</span>
+            <span class="ctrl-val tabular" id="lbl-lots">1 Lot (65 qty)</span>
+          </div>
+          <input type="range" id="sl-lots" min="1" max="6" step="1" value="1" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn active" data-lots="1">1 Lot</button>
+            <button type="button" class="preset-btn" data-lots="2">2 Lot</button>
+            <button type="button" class="preset-btn" data-lots="4">4 Lot</button>
+            <button type="button" class="btn-accent" id="btn-snap-live" style="margin-left:auto; padding:4px 9px; font-size:0.71rem;">Snap to Live</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>Simulated Exit Spot</span>
+            <span class="ctrl-val tabular" id="lbl-spot">25,310</span>
+          </div>
+          <input type="range" id="sl-spot" min="24400" max="26200" step="5" value="25310" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-spot="24900">24,900</button>
+            <button type="button" class="preset-btn" data-spot="25300">25,300</button>
+            <button type="button" class="preset-btn" data-spot="25700">25,700</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>Exit Time (IST)</span>
+            <span class="ctrl-val tabular" id="lbl-time">Fri 09:30 IST</span>
+          </div>
+          <input type="range" id="sl-time" min="0" max="102" step="0.25" value="0" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-time="fri_open">Fri 09:30</button>
+            <button type="button" class="preset-btn" data-time="fri_close">Fri 15:15</button>
+            <button type="button" class="preset-btn" data-time="mon_close">Mon 15:15</button>
+            <button type="button" class="preset-btn" data-time="exp">Tue Expiry</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <span>IV Shift (vs 13.4% Base)</span>
+            <span class="ctrl-val tabular" id="lbl-iv">0.0% (Eff. 13.4%)</span>
+          </div>
+          <input type="range" id="sl-iv" min="-4" max="4" step="0.05" value="0" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-iv="-1.5">−1.5% Crush</button>
+            <button type="button" class="preset-btn" data-iv="0">Flat 0%</button>
+            <button type="button" class="preset-btn" data-iv="1.5">+1.5% Spike</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-readout tabular" id="sim-readout"></div>
+
+      <div class="chart-wrap"><canvas id="payoff-chart"></canvas></div>
+    </section>
+
+    <!-- Live Intraday P&L Time-Series Chart -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Live Intraday Net P&amp;L Time-Series (09:30 AM – 03:15 PM IST)</div>
+        <div class="panel-note">Actual logged Net P&amp;L (scaled by lots) + Nifty Spot on right axis · Target band +₹200 to +₹300 · SL −₹450</div>
+      </div>
+      <div class="chart-wrap-md"><canvas id="ts-chart"></canvas></div>
+      <div class="muted" id="ts-empty-note" style="display:none; text-align:center; font-size:0.82rem; padding:6px 0;">
+        No live snapshots yet — logging starts automatically on <strong>Fri, Jan 1, 2027 at 09:30 AM IST</strong>.
+      </div>
+    </section>
+
+    <!-- Collapsible Snapshot Log Table -->
+    <details class="panel" id="snap-details">
+      <summary>
+        <div>
+          <div class="panel-title">10-Minute Snapshot Log (<code>snapshots.json</code>)</div>
+          <div class="panel-note" id="snap-count-note">Reverse chronological · 0 snapshots logged</div>
+        </div>
+        <span class="badge badge-sky">Toggle Table</span>
+      </summary>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table class="tabular">
+          <thead>
+            <tr>
+              <th class="left">Time (IST)</th>
+              <th>Spot</th>
+              <th>25600 CE</th>
+              <th>25700 CE</th>
+              <th>25000 PE</th>
+              <th>24900 PE</th>
+              <th>IC Net (₹)</th>
+              <th>BCS Net (₹)</th>
+              <th>BPS Net (₹)</th>
+              <th>IC Live − Theo (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="snap-tbody"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <footer>
+      Strictly paper trading — no live orders. Reads <code>./state.json</code> and <code>./snapshots.json</code> via relative paths.
+    </footer>
+  </div>
+
+  <script>
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const LOT_SIZE = 65;
+    const BASE_IV_DEFAULT = 0.134;
+    const PREVIEW_SPOT_DEFAULT = 25310;
+    const PREVIEW_T_DAYS = 4.0;
+    const MARGIN_LIMIT = 155000;
+    const EST_MARGIN = { iron_condor: 40000, bear_call: 35500, bull_put: 35500 };
+
+    const FRI_OPEN_MS = Date.parse("2027-01-01T09:30:00+05:30");
+    const FRI_CLOSE_MS = Date.parse("2027-01-01T15:15:00+05:30");
+    const MON_CLOSE_MS = Date.parse("2027-01-04T15:15:00+05:30");
+    const EXPIRY_MS = Date.parse("2027-01-05T15:30:00+05:30");
+    const MAX_HOURS = (EXPIRY_MS - FRI_OPEN_MS) / 3600000; // 102h
+
+    const LEGS = [
+      { id: "ce_25600_sell", label: "25600 CE", strike: 25600, type: "CE", side: "SELL", sign: -1 },
+      { id: "ce_25700_buy",  label: "25700 CE", strike: 25700, type: "CE", side: "BUY",  sign: 1 },
+      { id: "pe_25000_sell", label: "25000 PE", strike: 25000, type: "PE", side: "SELL", sign: -1 },
+      { id: "pe_24900_buy",  label: "24900 PE", strike: 24900, type: "PE", side: "BUY",  sign: 1 },
+    ];
+    const LEG_MAP = Object.fromEntries(LEGS.map((l) => [l.id, l]));
+
+    const STRAT_META = {
+      iron_condor: { name: "Iron Condor", short: "IC", color: "#818cf8", legs: ["ce_25600_sell", "ce_25700_buy", "pe_25000_sell", "pe_24900_buy"] },
+      bear_call:   { name: "Bear Call",   short: "BCS", color: "#22d3ee", legs: ["ce_25600_sell", "ce_25700_buy"] },
+      bull_put:    { name: "Bull Put",    short: "BPS", color: "#f59e0b", legs: ["pe_25000_sell", "pe_24900_buy"] },
+    };
+    const STRAT_KEYS = ["iron_condor", "bear_call", "bull_put"];
+
+    const PAYOFF_SPOTS = [];
+    for (let s = 24400; s <= 26200; s += 20) PAYOFF_SPOTS.push(s);
+
+    const state = {
+      tradeState: null,
+      snapshots: [],
+      activeStrat: "iron_condor",
+      lots: 1,
+      charts: { payoff: null, ts: null },
+      refreshTimer: null,
+      ctx: null, // cached baseline context
+    };
+
+    // --- Pure JS Black-76 (r = 0) ---
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+      return sign * y;
+    }
+    const normCdf = (x) => 0.5 * (1 + erf(x / Math.SQRT2));
+
+    function b76(F, K, T, iv, type) {
+      if (T <= 0 || iv <= 0 || F <= 0 || K <= 0) {
+        return type === "CE" ? Math.max(0, F - K) : Math.max(0, K - F);
+      }
+      const vst = iv * Math.sqrt(T);
+      const d1 = (Math.log(F / K) + 0.5 * iv * iv * T) / vst;
+      const d2 = d1 - vst;
+      return type === "CE" ? F * normCdf(d1) - K * normCdf(d2) : K * normCdf(-d2) - F * normCdf(-d1);
+    }
+
+    // Exact dynamic Upstox NSE options round-trip charges
+    function computeCharges(legIds, entryPrices, exitPrices, lots) {
+      const qty = lots * LOT_SIZE;
+      const brokerage = 20 * (2 * legIds.length);
+      let buyTO = 0, sellTO = 0;
+      legIds.forEach((lid) => {
+        const leg = LEG_MAP[lid];
+        const eVal = Number(entryPrices[lid]) * qty;
+        const xVal = Number(exitPrices[lid]) * qty;
+        if (leg.side === "BUY") { buyTO += eVal; sellTO += xVal; }
+        else { sellTO += eVal; buyTO += xVal; }
+      });
+      const totalTO = buyTO + sellTO;
+      const stt = 0.0015 * sellTO;
+      const nse = 0.0003553 * totalTO;
+      const sebi = 0.000001 * totalTO;
+      const stamp = 0.00003 * buyTO;
+      const gst = 0.18 * (brokerage + nse + sebi);
+      const total = brokerage + stt + nse + sebi + stamp + gst;
+      return { brokerage, stt, nse, sebi, stamp, gst, total };
+    }
+
+    function evalStrat(stratKey, entryPrices, currPrices, lots) {
+      const legIds = STRAT_META[stratKey].legs;
+      const qty = lots * LOT_SIZE;
+      let creditPts = 0, gross = 0;
+      legIds.forEach((lid) => {
+        const s = LEG_MAP[lid].sign;
+        creditPts += -s * Number(entryPrices[lid]);
+        gross += (Number(currPrices[lid]) - Number(entryPrices[lid])) * s * qty;
+      });
+      const chg = computeCharges(legIds, entryPrices, currPrices, lots);
+      return { creditPts, creditInr: creditPts * qty, gross, chg, net: gross - chg.total };
+    }
+
+    function modelLegPrices(spot, tYrs, iv) {
+      const out = {};
+      LEGS.forEach((l) => { out[l.id] = b76(spot, l.strike, tYrs, iv, l.type); });
+      return out;
+    }
+
+    // Formatters
+    const fmtINR = (v) => {
+      if (v == null || !Number.isFinite(v)) return "—";
+      const s = v >= 0 ? "+" : "−";
+      return `${s}₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+    const fmtINRAbs = (v) => (v == null || !Number.isFinite(v) ? "—" : `₹${Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+    const fmtSpot = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const fmtSigned = (v) => (v == null || !Number.isFinite(v) ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`);
+    const pnlCls = (v) => (v == null || !Number.isFinite(v) ? "muted" : v >= 0 ? "pos" : "neg");
+
+    function fmtIST(iso) {
+      if (!iso) return "—";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return String(iso);
+      return `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])} ${m[4]}:${m[5]}`;
+    }
+
+    function fmtMsIST(ms) {
+      const d = new Date(ms + 5.5 * 3600000);
+      return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} IST`;
+    }
+
+    function buildContext() {
+      const ts = state.tradeState || {};
+      const status = ts.status || "PENDING";
+      const baseIv = Number(ts.base_iv ?? BASE_IV_DEFAULT);
+      const isLive = status === "OPEN" || status === "CLOSED";
+      const lastSnap = state.snapshots.length ? state.snapshots[state.snapshots.length - 1] : null;
+
+      const entrySpot = isLive && ts.entry_spot != null ? Number(ts.entry_spot) : Number(ts.preview_spot ?? PREVIEW_SPOT_DEFAULT);
+      const entryMs = isLive && ts.entry_timestamp_ist ? Date.parse(ts.entry_timestamp_ist) : FRI_OPEN_MS;
+      const tEntryYrs = isLive ? Math.max(0, EXPIRY_MS - entryMs) / 86400000 / 365 : Number(ts.preview_t_days ?? PREVIEW_T_DAYS) / 365;
+
+      const theoEntryPrices = modelLegPrices(entrySpot, tEntryYrs, baseIv);
+      const entryPrices = isLive && ts.entry_prices ? ts.entry_prices : theoEntryPrices;
+
+      const currSpot = lastSnap ? Number(lastSnap.spot) : entrySpot;
+      const currMs = lastSnap ? Date.parse(lastSnap.timestamp_ist) : entryMs;
+      const tCurrYrs = isLive ? Math.max(0, EXPIRY_MS - currMs) / 86400000 / 365 : tEntryYrs;
+      const currPrices = lastSnap ? lastSnap.legs : entryPrices;
+      const theoCurrPrices = modelLegPrices(currSpot, tCurrYrs, baseIv);
+
+      return { status, isLive, baseIv, entrySpot, entryMs, tEntryYrs, entryPrices, theoEntryPrices, currSpot, currMs, tCurrYrs, currPrices, theoCurrPrices, lastSnap };
+    }
+
+    // --- Custom Chart.js Overlay Plugin: Target Band, SL Line, Vertical Spot Markers ---
+    const overlayPlugin = {
+      id: "icOverlay",
+      beforeDatasetsDraw(chart) {
+        const opts = chart.options.plugins?.icOverlay;
+        if (!opts) return;
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales.y) return;
+
+        // Target band (+200 to +300 scaled by lots? Fixed per-trade target band from prompt!)
+        const yTop = Math.max(chartArea.top, scales.y.getPixelForValue(opts.targetHigh));
+        const yBot = Math.min(chartArea.bottom, scales.y.getPixelForValue(opts.targetLow));
+        if (yBot > yTop) {
+          ctx.save();
+          ctx.fillStyle = "rgba(16, 185, 129, 0.10)";
+          ctx.fillRect(chartArea.left, yTop, chartArea.right - chartArea.left, yBot - yTop);
+          ctx.restore();
+        }
+      },
+      afterDatasetsDraw(chart) {
+        const opts = chart.options.plugins?.icOverlay;
+        if (!opts) return;
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales.y) return;
+
+        const drawHLine = (val, color, dash, txt) => {
+          const y = scales.y.getPixelForValue(val);
+          if (y < chartArea.top || y > chartArea.bottom) return;
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash(dash);
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = color;
+          ctx.moveTo(chartArea.left, y);
+          ctx.lineTo(chartArea.right, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = color;
+          ctx.font = "600 10px Inter, sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(txt, chartArea.left + 6, y - 4);
+          ctx.restore();
+        };
+
+        drawHLine(opts.targetMid, "#10b981", [4, 4], `Target +₹${opts.targetMid}`);
+        drawHLine(opts.sl, "#f43f5e", [5, 4], `SL −₹${Math.abs(opts.sl)}`);
+
+        const drawVLine = (spotVal, color, txt, topOffset) => {
+          if (spotVal == null || !scales.x || scales.x.type !== "linear") return;
+          const x = scales.x.getPixelForValue(spotVal);
+          if (x < chartArea.left || x > chartArea.right) return;
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = color;
+          ctx.moveTo(x, chartArea.top);
+          ctx.lineTo(x, chartArea.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = color;
+          ctx.font = "600 10.5px Inter, sans-serif";
+          ctx.textAlign = x > chartArea.right - 120 ? "right" : "left";
+          ctx.fillText(txt, x > chartArea.right - 120 ? x - 6 : x + 6, chartArea.top + topOffset);
+          ctx.restore();
+        };
+
+        if (opts.simSpot != null) drawVLine(opts.simSpot, "#38bdf8", `Sim ${Math.round(opts.simSpot)}`, 14);
+        if (opts.liveSpot != null) drawVLine(opts.liveSpot, "#f59e0b", `Live ${fmtSpot(opts.liveSpot)}`, 29);
+      },
+    };
+
+    function renderHeaderAndKPIs() {
+      const ctx = state.ctx;
+      const ts = state.tradeState || {};
+      const badge = document.getElementById("status-badge");
+      if (ctx.status === "OPEN") {
+        badge.className = "badge badge-open";
+        badge.innerHTML = `<span class="dot-pulse"></span>OPEN`;
+      } else if (ctx.status === "CLOSED") {
+        badge.className = "badge badge-closed";
+        badge.textContent = "CLOSED";
+      } else {
+        badge.className = "badge badge-pending";
+        badge.textContent = "PENDING";
+      }
+
+      document.getElementById("hdr-spot").textContent = fmtSpot(ctx.currSpot);
+      document.getElementById("hdr-ts").textContent = ctx.lastSnap ? fmtIST(ctx.lastSnap.timestamp_ist) : (ctx.isLive ? fmtIST(ts.entry_timestamp_ist) : "Preview");
+
+      const prevBanner = document.getElementById("preview-banner");
+      if (!ctx.isLive) {
+        prevBanner.style.display = "block";
+        prevBanner.innerHTML =
+          `<strong>PREVIEW MODE (PENDING):</strong> Waiting for <strong>Fri Jan 1, 2027, 09:30 AM IST</strong> auto-entry. Baseline prices use theoretical Black-76 (<code>Spot 25,310</code>, <code>IV 13.4%</code>, <code>4.0d</code> to expiry, <code>r = 0</code>).`;
+      } else {
+        prevBanner.style.display = "none";
+      }
+
+      const lots = state.lots;
+      const focusKey = state.activeStrat === "compare" ? "iron_condor" : state.activeStrat;
+      const liveEval = evalStrat(focusKey, ctx.entryPrices, ctx.currPrices, lots);
+      const theoEval = evalStrat(focusKey, ctx.theoEntryPrices, ctx.theoCurrPrices, lots);
+      const trig = ts.triggers?.[focusKey] || {};
+      const targetHit = trig.target_hit || (ctx.isLive && liveEval.net >= 250);
+      const slHit = trig.sl_hit || (ctx.isLive && liveEval.gross <= -450);
+
+      const triggerHtml = [
+        targetHit ? `<span class="badge badge-target">TARGET_HIT ${trig.target_hit_at ? fmtIST(trig.target_hit_at) : ""}</span>` : `<span class="muted">Target ≥ +₹250</span>`,
+        slHit ? `<span class="badge badge-sl">SL_HIT ${trig.sl_hit_at ? fmtIST(trig.sl_hit_at) : ""}</span>` : `<span class="muted">SL ≤ −₹450 Gross</span>`,
+      ].join(" · ");
+
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">${STRAT_META[focusKey].name} · Entry</div>
+          <div class="kpi-value sky">${liveEval.creditPts.toFixed(2)} pts</div>
+          <div class="kpi-sub">${ctx.isLive ? fmtIST(ts.entry_timestamp_ist) : "09:30 IST Preview"} · ${fmtINRAbs(liveEval.creditInr)} credit</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gross MTM (${lots}L)</div>
+          <div class="kpi-value ${pnlCls(liveEval.gross)}">${fmtINR(liveEval.gross)}</div>
+          <div class="kpi-sub">${ctx.isLive ? `Spot ${fmtSpot(ctx.currSpot)}` : "Preview @ entry"}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Upstox Charges (${lots}L)</div>
+          <div class="kpi-value warn">${fmtINRAbs(liveEval.chg.total)}</div>
+          <div class="kpi-sub">Brok ₹${liveEval.chg.brokerage.toFixed(0)} + Taxes ₹${(liveEval.chg.total - liveEval.chg.brokerage).toFixed(2)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Net P&amp;L (${lots}L)</div>
+          <div class="kpi-value ${pnlCls(liveEval.net)}">${fmtINR(liveEval.net)}</div>
+          <div class="kpi-sub">Theo B76: ${fmtINR(theoEval.net)} (Diff ${fmtINR(liveEval.net - theoEval.net)})</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Target / SL Status</div>
+          <div class="kpi-value" style="font-size:0.95rem; display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:4px;">${triggerHtml}</div>
+          <div class="kpi-sub">Band: +₹200 to +₹300 · SL: −₹450 Gross</div>
+        </div>
+      `;
+
+      // Exact charges breakdown strip
+      const c = liveEval.chg;
+      document.getElementById("charges-strip").innerHTML =
+        `<strong>${STRAT_META[focusKey].name} Dynamic Charges (${lots} lot${lots > 1 ? "s" : ""}, ${STRAT_META[focusKey].legs.length * 2} orders):</strong> ` +
+        `Brokerage <strong>₹${c.brokerage.toFixed(2)}</strong> (flat ₹20/order) · ` +
+        `STT <strong>₹${c.stt.toFixed(2)}</strong> (0.15% sell) · ` +
+        `NSE <strong>₹${c.nse.toFixed(2)}</strong> (0.03553%) · ` +
+        `SEBI <strong>₹${c.sebi.toFixed(2)}</strong> · ` +
+        `Stamp <strong>₹${c.stamp.toFixed(2)}</strong> · ` +
+        `GST <strong>₹${c.gst.toFixed(2)}</strong> (18%) · ` +
+        `<strong>Total = ₹${c.total.toFixed(2)}</strong>`;
+
+      // Margin bar vs ₹1,55,000 limit
+      const marginUsed = EST_MARGIN[focusKey] * lots;
+      const pct = (marginUsed / MARGIN_LIMIT) * 100;
+      const fill = document.getElementById("margin-fill");
+      fill.style.width = `${Math.min(100, pct).toFixed(1)}%`;
+      fill.style.background = pct > 100 ? "#f43f5e" : pct >= 75 ? "#f59e0b" : "#10b981";
+      document.getElementById("margin-desc").textContent = `(${STRAT_META[focusKey].name} · est. ₹${(EST_MARGIN[focusKey] / 1000).toFixed(1)}k/lot × ${lots})`;
+      document.getElementById("margin-val").innerHTML = `<strong class="${pct > 100 ? "neg" : pct >= 75 ? "warn" : "pos"}">${fmtINRAbs(marginUsed)}</strong> / ₹1,55,000 (${pct.toFixed(0)}%)`;
+      const warn = document.getElementById("margin-warn");
+      if (pct > 100) {
+        warn.style.display = "block";
+        warn.textContent = `⚠ Over limit by ${fmtINRAbs(marginUsed - MARGIN_LIMIT)} — reduce lot size to stay inside ₹1,55,000 margin budget.`;
+      } else {
+        warn.style.display = "none";
+      }
+
+      // Compare All 3 Table
+      document.getElementById("sum-lot-lbl").textContent = `${lots} Lot${lots > 1 ? "s" : ""} = ${lots * LOT_SIZE} qty`;
+      document.getElementById("compare-tbody").innerHTML = STRAT_KEYS.map((sk) => {
+        const le = evalStrat(sk, ctx.entryPrices, ctx.currPrices, lots);
+        const te = evalStrat(sk, ctx.theoEntryPrices, ctx.theoCurrPrices, lots);
+        const tr = ts.triggers?.[sk] || {};
+        const badges = [];
+        if (tr.target_hit || (ctx.isLive && le.net >= 250)) badges.push(`<span class="badge badge-target">TARGET</span>`);
+        if (tr.sl_hit || (ctx.isLive && le.gross <= -450)) badges.push(`<span class="badge badge-sl">SL</span>`);
+        if (!badges.length) badges.push(`<span class="muted">${ctx.isLive ? "Tracking" : "Preview"}</span>`);
+        return `
+          <tr>
+            <td class="left"><span style="display:inline-flex;align-items:center;gap:7px;"><span class="swatch" style="background:${STRAT_META[sk].color};"></span><strong>${STRAT_META[sk].name}</strong></span></td>
+            <td>${le.creditPts.toFixed(2)} / ${fmtINRAbs(le.creditInr)}</td>
+            <td class="${pnlCls(le.gross)}">${fmtINR(le.gross)}</td>
+            <td class="warn">${fmtINRAbs(le.chg.total)}</td>
+            <td class="${pnlCls(le.net)}"><strong>${fmtINR(le.net)}</strong></td>
+            <td class="${pnlCls(te.net)}">${fmtINR(te.net)}</td>
+            <td class="${pnlCls(le.net - te.net)}">${fmtINR(le.net - te.net)}</td>
+            <td class="left">${badges.join(" ")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Live 4-Leg Pricing Table
+      document.getElementById("legs-lot-lbl").textContent = `${lots} Lot${lots > 1 ? "s" : ""} = ${lots * LOT_SIZE} qty`;
+      document.getElementById("legs-note").textContent = ctx.isLive
+        ? `Entry @ ${fmtIST(ts.entry_timestamp_ist)} IST (${fmtSpot(ctx.entrySpot)}) vs. Current (${fmtSpot(ctx.currSpot)})`
+        : "Black-76 theoretical preview LTPs (Spot 25,310, IV 13.4%, 4.0d)";
+
+      const qty = lots * LOT_SIZE;
+      document.getElementById("legs-tbody").innerHTML = LEGS.map((leg) => {
+        const eP = Number(ctx.entryPrices[leg.id]);
+        const cP = Number(ctx.currPrices[leg.id]);
+        const chgPts = cP - eP;
+        const legPnl = chgPts * leg.sign * qty;
+        return `
+          <tr>
+            <td class="left"><strong>${leg.label}</strong></td>
+            <td class="left"><span class="badge ${leg.side === "SELL" ? "badge-sl" : "badge-target"}">${leg.side}</span></td>
+            <td>${eP.toFixed(2)}</td>
+            <td>${cP.toFixed(2)}</td>
+            <td class="${pnlCls(chgPts * leg.sign)}">${fmtSigned(chgPts)}</td>
+            <td class="${pnlCls(legPnl)}"><strong>${fmtINR(legPnl)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // --- Interactive Payoff Chart (60fps in-place update!) ---
+    let payoffRaf = null;
+    function schedulePayoff() {
+      if (payoffRaf != null) return;
+      payoffRaf = requestAnimationFrame(() => {
+        payoffRaf = null;
+        renderPayoff();
+      });
+    }
+
+    function renderPayoff() {
+      const ctx = state.ctx;
+      const lots = state.lots;
+      const simSpot = parseFloat(document.getElementById("sl-spot").value);
+      const timeHrs = parseFloat(document.getElementById("sl-time").value);
+      const ivShift = parseFloat(document.getElementById("sl-iv").value);
+
+      const evalMs = Math.min(EXPIRY_MS, FRI_OPEN_MS + timeHrs * 3600000);
+      const tDays = Math.max(0, EXPIRY_MS - evalMs) / 86400000;
+      const tYrs = tDays / 365;
+      const effIv = Math.max(0.02, ctx.baseIv + ivShift / 100);
+
+      document.getElementById("lbl-lots").textContent = `${lots} Lot${lots > 1 ? "s" : ""} (${lots * LOT_SIZE} qty)`;
+      document.getElementById("lbl-spot").textContent = simSpot.toLocaleString("en-IN");
+      document.getElementById("lbl-time").textContent = `${fmtMsIST(evalMs)} (${tDays.toFixed(2)}d)`;
+      document.getElementById("lbl-iv").textContent = `${ivShift >= 0 ? "+" : ""}${ivShift.toFixed(2).replace(/\.00$/, ".0")}% (Eff. ${(effIv * 100).toFixed(1)}%)`;
+
+      const active = state.activeStrat;
+      const focusKey = active === "compare" ? "iron_condor" : active;
+
+      // Create chart once with zero animation
+      if (!state.charts.payoff) {
+        state.charts.payoff = new Chart(document.getElementById("payoff-chart"), {
+          data: {
+            datasets: [
+              { type: "line", label: "Iron Condor (B76)", data: PAYOFF_SPOTS.map((x) => ({ x, y: 0 })), borderColor: "#818cf8", borderWidth: 2.6, pointRadius: 0, tension: 0.12 },
+              { type: "line", label: "Bear Call (B76)", data: PAYOFF_SPOTS.map((x) => ({ x, y: 0 })), borderColor: "#22d3ee", borderWidth: 2.2, pointRadius: 0, tension: 0.12 },
+              { type: "line", label: "Bull Put (B76)", data: PAYOFF_SPOTS.map((x) => ({ x, y: 0 })), borderColor: "#f59e0b", borderWidth: 2.2, pointRadius: 0, tension: 0.12 },
+              { type: "line", label: "Expiry Payoff", data: PAYOFF_SPOTS.map((x) => ({ x, y: 0 })), borderColor: "#818cf8", borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0, tension: 0 },
+              { type: "line", label: "Live Trail", data: [], borderColor: "rgba(255,255,255,0.28)", borderWidth: 1.6, pointRadius: 2.5, pointBackgroundColor: "rgba(255,255,255,0.38)", tension: 0.1 },
+              { type: "scatter", label: "LIVE NOW", data: [], backgroundColor: "#10b981", borderColor: "#ffffff", borderWidth: 2.5, pointRadius: 8, pointHoverRadius: 10 },
+            ],
+          },
+          plugins: [overlayPlugin],
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            interaction: { mode: "nearest", axis: "x", intersect: false },
+            plugins: {
+              icOverlay: { targetLow: 200, targetHigh: 300, targetMid: 250, sl: -450, simSpot, liveSpot: null },
+              legend: { position: "top", labels: { boxWidth: 12, padding: 12 } },
+              tooltip: {
+                callbacks: {
+                  title: (items) => (items.length ? `Nifty Spot: ${fmtSpot(items[0].parsed.x)}` : ""),
+                  label: (c) => `${c.dataset.label}: ${fmtINR(c.parsed.y)}`,
+                },
+              },
+            },
+            scales: {
+              x: {
+                type: "linear", min: 24400, max: 26200,
+                ticks: { stepSize: 200, callback: (v) => v.toLocaleString("en-IN") },
+                title: { display: true, text: "Nifty 50 Spot Price", color: "#8ea0ba" },
+                grid: { color: "rgba(30,42,64,0.55)" },
+              },
+              y: {
+                ticks: { callback: (v) => `₹${v}` },
+                title: { display: true, text: "Net P&L (₹)", color: "#8ea0ba" },
+                grid: { color: "rgba(30,42,64,0.75)" },
+              },
+            },
+          },
+        });
+      }
+
+      const ch = state.charts.payoff;
+      ch.data.datasets[0].hidden = !(active === "iron_condor" || active === "compare");
+      ch.data.datasets[1].hidden = !(active === "bear_call" || active === "compare");
+      ch.data.datasets[2].hidden = !(active === "bull_put" || active === "compare");
+      ch.data.datasets[3].borderColor = STRAT_META[focusKey].color;
+      ch.data.datasets[3].label = `${STRAT_META[focusKey].short} Expiry (T=0)`;
+
+      // Compute curves in place (delta-anchored to theoretical entry baseline at base_iv = 13.4%)
+      let minY = -600, maxY = 500;
+      const updateCurve = (dsIdx, sk, useT, useIv) => {
+        const pts = ch.data.datasets[dsIdx].data;
+        const hidden = ch.data.datasets[dsIdx].hidden;
+        for (let i = 0; i < PAYOFF_SPOTS.length; i++) {
+          const s = PAYOFF_SPOTS[i];
+          const currM = modelLegPrices(s, useT, useIv);
+          const y = evalStrat(sk, ctx.theoEntryPrices, currM, lots).net;
+          pts[i].y = y;
+          if (!hidden) {
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      };
+
+      updateCurve(0, "iron_condor", tYrs, effIv);
+      updateCurve(1, "bear_call", tYrs, effIv);
+      updateCurve(2, "bull_put", tYrs, effIv);
+      updateCurve(3, focusKey, 0, effIv);
+
+      // Live trail + glowing live marker
+      if (ctx.isLive && state.snapshots.length) {
+        const trail = state.snapshots.map((sn) => {
+          const ev = evalStrat(focusKey, ctx.entryPrices, sn.legs, lots);
+          return { x: Number(sn.spot), y: ev.net };
+        });
+        ch.data.datasets[4].data = trail.slice(0, -1);
+        const lastPt = trail[trail.length - 1];
+        ch.data.datasets[5].data = [lastPt];
+        ch.data.datasets[5].label = `${STRAT_META[focusKey].short} LIVE NOW`;
+        ch.data.datasets[5].backgroundColor = lastPt.y >= 0 ? "#10b981" : "#f43f5e";
+      } else {
+        ch.data.datasets[4].data = [];
+        ch.data.datasets[5].data = [];
+      }
+
+      ch.options.scales.y.suggestedMin = Math.floor((minY - 300) / 500) * 500;
+      ch.options.scales.y.suggestedMax = Math.ceil((maxY + 300) / 500) * 500;
+      ch.options.plugins.icOverlay = {
+        targetLow: 200, targetHigh: 300, targetMid: 250, sl: -450,
+        simSpot,
+        liveSpot: ctx.isLive ? ctx.currSpot : null,
+      };
+      ch.update("none");
+
+      // Simulated exit readout
+      const simPrices = modelLegPrices(simSpot, tYrs, effIv);
+      const simEval = evalStrat(focusKey, ctx.theoEntryPrices, simPrices, lots);
+      const liveEval = evalStrat(focusKey, ctx.entryPrices, ctx.currPrices, lots);
+      document.getElementById("sim-readout").innerHTML = `
+        <span><strong>${STRAT_META[focusKey].name} @ Sim ${simSpot.toLocaleString("en-IN")} (${fmtMsIST(evalMs)}):</strong></span>
+        <span>Gross: <strong class="${pnlCls(simEval.gross)}">${fmtINR(simEval.gross)}</strong></span>
+        <span>Charges: <strong class="warn">${fmtINRAbs(simEval.chg.total)}</strong></span>
+        <span>Sim Net: <strong class="${pnlCls(simEval.net)}">${fmtINR(simEval.net)}</strong></span>
+        <span>${ctx.isLive ? `Live Net: <strong class="${pnlCls(liveEval.net)}">${fmtINR(liveEval.net)}</strong>` : `<span class="muted">Preview Mode (Live starts 09:30 IST)</span>`}</span>
+      `;
+    }
+
+    // --- Live Intraday Time-Series Chart + Snapshot Table ---
+    function renderTimeSeriesAndLog() {
+      const snaps = state.snapshots;
+      const lots = state.lots;
+      const ctx = state.ctx;
+      const active = state.activeStrat;
+
+      document.getElementById("ts-empty-note").style.display = snaps.length ? "none" : "block";
+      document.getElementById("snap-count-note").textContent = `Reverse chronological · ${snaps.length} snapshot${snaps.length === 1 ? "" : "s"} logged`;
+
+      const labels = snaps.map((s) => fmtIST(s.timestamp_ist));
+      const seriesFor = (sk) => snaps.map((s) => evalStrat(sk, ctx.entryPrices, s.legs, lots).net);
+
+      if (state.charts.ts) state.charts.ts.destroy();
+      state.charts.ts = new Chart(document.getElementById("ts-chart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Iron Condor Net (₹)", data: seriesFor("iron_condor"), borderColor: "#818cf8", borderWidth: 2.5, tension: 0.2, pointRadius: 2.8, hidden: !(active === "iron_condor" || active === "compare") },
+            { label: "Bear Call Net (₹)", data: seriesFor("bear_call"), borderColor: "#22d3ee", borderWidth: 2.2, tension: 0.2, pointRadius: 2.4, hidden: !(active === "bear_call" || active === "compare") },
+            { label: "Bull Put Net (₹)", data: seriesFor("bull_put"), borderColor: "#f59e0b", borderWidth: 2.2, tension: 0.2, pointRadius: 2.4, hidden: !(active === "bull_put" || active === "compare") },
+            { label: "Nifty 50 Spot", data: snaps.map((s) => Number(s.spot)), yAxisID: "ySpot", borderColor: "rgba(148,163,184,0.55)", borderDash: [4, 4], borderWidth: 1.6, pointRadius: 0, tension: 0.2 },
+          ],
+        },
+        plugins: [overlayPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            icOverlay: { targetLow: 200, targetHigh: 300, targetMid: 250, sl: -450, simSpot: null, liveSpot: null },
+            legend: { position: "top", labels: { boxWidth: 12, padding: 12 } },
+            tooltip: {
+              callbacks: {
+                label: (c) => c.dataset.yAxisID === "ySpot"
+                  ? `${c.dataset.label}: ${fmtSpot(c.parsed.y)}`
+                  : `${c.dataset.label}: ${fmtINR(c.parsed.y)}`,
+              },
+            },
+          },
+          scales: {
+            y: { suggestedMin: -600, suggestedMax: 450, ticks: { callback: (v) => `₹${v}` }, title: { display: true, text: "Net P&L (₹)", color: "#8ea0ba" }, grid: { color: "rgba(30,42,64,0.75)" } },
+            ySpot: { position: "right", ticks: { callback: (v) => Number(v).toLocaleString("en-IN") }, title: { display: true, text: "Nifty Spot", color: "#8ea0ba" }, grid: { drawOnChartArea: false } },
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 12 } },
+          },
+        },
+      });
+
+      const tbody = document.getElementById("snap-tbody");
+      if (!snaps.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="left muted" style="padding:16px;text-align:center;">Waiting for first Fri Jan 1, 2027 09:30 AM IST snapshot…</td></tr>`;
+      } else {
+        tbody.innerHTML = [...snaps].reverse().map((sn) => {
+          const ic = sn.strategies?.iron_condor;
+          const bcs = sn.strategies?.bear_call;
+          const bps = sn.strategies?.bull_put;
+          return `
+            <tr>
+              <td class="left">${fmtIST(sn.timestamp_ist)}</td>
+              <td>${fmtSpot(Number(sn.spot))}</td>
+              <td>${Number(sn.legs.ce_25600_sell).toFixed(2)}</td>
+              <td>${Number(sn.legs.ce_25700_buy).toFixed(2)}</td>
+              <td>${Number(sn.legs.pe_25000_sell).toFixed(2)}</td>
+              <td>${Number(sn.legs.pe_24900_buy).toFixed(2)}</td>
+              <td class="${pnlCls(ic?.net_pnl)}"><strong>${fmtINR(ic?.net_pnl)}</strong></td>
+              <td class="${pnlCls(bcs?.net_pnl)}">${fmtINR(bcs?.net_pnl)}</td>
+              <td class="${pnlCls(bps?.net_pnl)}">${fmtINR(bps?.net_pnl)}</td>
+              <td class="${pnlCls(ic?.live_vs_theo_diff)}">${fmtINR(ic?.live_vs_theo_diff)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function snapToLive() {
+      const ctx = state.ctx;
+      const spotSlider = document.getElementById("sl-spot");
+      spotSlider.value = Math.max(24400, Math.min(26200, Math.round(ctx.currSpot / 5) * 5));
+      const hrs = Math.max(0, Math.min(MAX_HOURS, (ctx.currMs - FRI_OPEN_MS) / 3600000));
+      document.getElementById("sl-time").value = (Math.round(hrs * 4) / 4).toString();
+      document.getElementById("sl-iv").value = "0";
+      renderPayoff();
+    }
+
+    function renderAll() {
+      state.ctx = buildContext();
+      renderHeaderAndKPIs();
+      renderPayoff();
+      renderTimeSeriesAndLog();
+    }
+
+    function wireControls() {
+      document.querySelectorAll(".strat-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeStrat = btn.dataset.strat;
+          document.querySelectorAll(".strat-tab").forEach((b) => b.classList.toggle("active", b === btn));
+          renderAll();
+        });
+      });
+
+      document.getElementById("sl-lots").addEventListener("input", (e) => {
+        state.lots = parseInt(e.target.value, 10) || 1;
+        document.querySelectorAll("[data-lots]").forEach((b) => b.classList.toggle("active", Number(b.dataset.lots) === state.lots));
+        renderHeaderAndKPIs();
+        schedulePayoff();
+        renderTimeSeriesAndLog();
+      });
+
+      document.querySelectorAll("[data-lots]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.lots = Number(btn.dataset.lots);
+          document.getElementById("sl-lots").value = String(state.lots);
+          document.querySelectorAll("[data-lots]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderAll();
+        });
+      });
+
+      document.getElementById("sl-spot").addEventListener("input", schedulePayoff);
+      document.getElementById("sl-time").addEventListener("input", schedulePayoff);
+      document.getElementById("sl-iv").addEventListener("input", schedulePayoff);
+
+      document.querySelectorAll("[data-spot]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("sl-spot").value = btn.dataset.spot;
+          renderPayoff();
+        });
+      });
+
+      document.querySelectorAll("[data-time]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const map = { fri_open: FRI_OPEN_MS, fri_close: FRI_CLOSE_MS, mon_close: MON_CLOSE_MS, exp: EXPIRY_MS };
+          const hrs = Math.max(0, Math.min(MAX_HOURS, ((map[btn.dataset.time] ?? FRI_OPEN_MS) - FRI_OPEN_MS) / 3600000));
+          document.getElementById("sl-time").value = (Math.round(hrs * 4) / 4).toString();
+          renderPayoff();
+        });
+      });
+
+      document.querySelectorAll("[data-iv]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("sl-iv").value = btn.dataset.iv;
+          renderPayoff();
+        });
+      });
+
+      document.getElementById("btn-snap-live").addEventListener("click", snapToLive);
+      document.getElementById("refresh-btn").addEventListener("click", loadData);
+
+      const autoCb = document.getElementById("auto-refresh");
+      const syncTimer = () => {
+        if (state.refreshTimer) { clearInterval(state.refreshTimer); state.refreshTimer = null; }
+        if (autoCb.checked) state.refreshTimer = setInterval(loadData, 60000);
+      };
+      autoCb.addEventListener("change", syncTimer);
+      syncTimer();
+    }
+
+    let firstLoad = true;
+    async function loadData() {
+      const ts = Date.now();
+      try {
+        const [stRes, snRes] = await Promise.all([
+          fetch(`./state.json?_=${ts}`, { cache: "no-store" }),
+          fetch(`./snapshots.json?_=${ts}`, { cache: "no-store" }),
+        ]);
+        if (!stRes.ok) throw new Error(`state.json HTTP ${stRes.status}`);
+        state.tradeState = await stRes.json();
+        state.snapshots = snRes.ok ? await snRes.json() : [];
+        document.getElementById("error-banner").style.display = "none";
+      } catch (err) {
+        const el = document.getElementById("error-banner");
+        el.textContent = `Could not load 2027-01-01 data (${err.message}). Serve over HTTP or GitHub Pages.`;
+        el.style.display = "block";
+        return;
+      }
+
+      document.getElementById("sl-time").max = MAX_HOURS.toFixed(2);
+      state.ctx = buildContext();
+      if (firstLoad) {
+        firstLoad = false;
+        snapToLive();
+      }
+      renderAll();
+    }
+
+    Chart.defaults.color = "#8ea0ba";
+    Chart.defaults.borderColor = "#1e2a40";
+    Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    wireControls();
+    loadData();
+  </script>
+</body>
+</html>

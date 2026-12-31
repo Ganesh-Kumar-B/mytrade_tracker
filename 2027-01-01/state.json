@@ -1,0 +1,87 @@
+{
+  "trade_date": "2027-01-01",
+  "expiry": "2027-01-05",
+  "expiry_ist": "2027-01-05T15:30:00+05:30",
+  "entry_window_ist": "2027-01-01T09:30:00+05:30",
+  "exit_cutoff_ist": "2027-01-01T15:15:00+05:30",
+  "status": "PENDING",
+  "lot_size": 65,
+  "base_lots": 1,
+  "base_iv": 0.134,
+  "preview_spot": 25310.0,
+  "preview_t_days": 4.0,
+  "target_net_inr": 250.0,
+  "target_band_inr": [
+    200.0,
+    300.0
+  ],
+  "sl_gross_inr": -450.0,
+  "margin_limit_inr": 155000.0,
+  "est_margin_per_lot": {
+    "iron_condor": 40000.0,
+    "bear_call": 35500.0,
+    "bull_put": 35500.0
+  },
+  "entry_timestamp_ist": null,
+  "entry_spot": null,
+  "entry_prices": null,
+  "exit_timestamp_ist": null,
+  "exit_spot": null,
+  "exit_prices": null,
+  "instrument_keys": {
+    "pe_24900_buy": "NSE_FO|43986",
+    "pe_25000_sell": "NSE_FO|43990",
+    "ce_25700_buy": "NSE_FO|44121",
+    "ce_25600_sell": "NSE_FO|44109"
+  },
+  "contracts": {
+    "pe_24900_buy": {
+      "instrument_key": "NSE_FO|43986",
+      "trading_symbol": "NIFTY 24900 PE 05 JAN 27",
+      "lot_size": 65,
+      "strike": 24900,
+      "option_type": "PE"
+    },
+    "pe_25000_sell": {
+      "instrument_key": "NSE_FO|43990",
+      "trading_symbol": "NIFTY 25000 PE 05 JAN 27",
+      "lot_size": 65,
+      "strike": 25000,
+      "option_type": "PE"
+    },
+    "ce_25700_buy": {
+      "instrument_key": "NSE_FO|44121",
+      "trading_symbol": "NIFTY 25700 CE 05 JAN 27",
+      "lot_size": 65,
+      "strike": 25700,
+      "option_type": "CE"
+    },
+    "ce_25600_sell": {
+      "instrument_key": "NSE_FO|44109",
+      "trading_symbol": "NIFTY 25600 CE 05 JAN 27",
+      "lot_size": 65,
+      "strike": 25600,
+      "option_type": "CE"
+    }
+  },
+  "triggers": {
+    "iron_condor": {
+      "target_hit": false,
+      "target_hit_at": null,
+      "sl_hit": false,
+      "sl_hit_at": null
+    },
+    "bear_call": {
+      "target_hit": false,
+      "target_hit_at": null,
+      "sl_hit": false,
+      "sl_hit_at": null
+    },
+    "bull_put": {
+      "target_hit": false,
+      "target_hit_at": null,
+      "sl_hit": false,
+      "sl_hit_at": null
+    }
+  }
+}

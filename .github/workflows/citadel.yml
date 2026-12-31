@@ -108,6 +108,21 @@ jobs:
             fi
           fi
 
+      - name: Fetch and log 2027-01-01 intraday Iron Condor snapshot (05 JAN 27)
+        continue-on-error: true
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: |
+          if [ -f 2027-01-01/tracker.py ]; then
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              python 2027-01-01/tracker.py --once --dry-run
+            elif [ "${{ inputs.force }}" = "true" ]; then
+              python 2027-01-01/tracker.py --once --force
+            else
+              python 2027-01-01/tracker.py --once
+            fi
+          fi
+
       - name: Commit and push log files
         run: |
           git config user.name "github-actions[bot]"
@@ -129,6 +144,9 @@ jobs:
           fi
           if [ -d 2026-12-30 ]; then
             git add 2026-12-30
+          fi
+          if [ -d 2027-01-01 ]; then
+            git add 2027-01-01
           fi
           if git diff --cached --quiet; then
             echo "No changes to commit."
