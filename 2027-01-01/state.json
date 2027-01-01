@@ -4,7 +4,7 @@
   "expiry_ist": "2027-01-05T15:30:00+05:30",
   "entry_window_ist": "2027-01-01T09:30:00+05:30",
   "exit_cutoff_ist": "2027-01-01T15:15:00+05:30",
-  "status": "PENDING",
+  "status": "OPEN",
   "lot_size": 65,
   "base_lots": 1,
   "base_iv": 0.134,
@@ -22,11 +22,25 @@
     "bear_call": 35500.0,
     "bull_put": 35500.0
   },
-  "entry_timestamp_ist": null,
-  "entry_spot": null,
-  "entry_prices": null,
+  "entry_timestamp_ist": "2027-01-01T09:30:40+05:30",
+  "entry_spot": 25205.4,
+  "entry_prices": {
+    "ce_25600_sell": 15.95,
+    "ce_25700_buy": 8.45,
+    "pe_25000_sell": 48.55,
+    "pe_24900_buy": 29.4
+  },
   "entry_cohorts": {
-    "09:30": null,
+    "09:30": {
+      "entry_timestamp_ist": "2027-01-01T09:30:40+05:30",
+      "entry_spot": 25205.4,
+      "entry_prices": {
+        "ce_25600_sell": 15.95,
+        "ce_25700_buy": 8.45,
+        "pe_25000_sell": 48.55,
+        "pe_24900_buy": 29.4
+      }
+    },
     "10:00": null,
     "10:30": null
   },
