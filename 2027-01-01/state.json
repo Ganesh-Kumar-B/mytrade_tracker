@@ -103,8 +103,8 @@
   },
   "triggers": {
     "iron_condor": {
-      "target_hit": false,
-      "target_hit_at": null,
+      "target_hit": true,
+      "target_hit_at": "2027-01-01T14:10:24+05:30",
       "sl_hit": false,
       "sl_hit_at": null
     },
