@@ -4,7 +4,7 @@
   "expiry_ist": "2027-01-05T15:30:00+05:30",
   "entry_window_ist": "2027-01-01T09:30:00+05:30",
   "exit_cutoff_ist": "2027-01-01T15:15:00+05:30",
-  "status": "OPEN",
+  "status": "CLOSED",
   "lot_size": 65,
   "base_lots": 1,
   "base_iv": 0.134,
@@ -62,9 +62,14 @@
       }
     }
   },
-  "exit_timestamp_ist": null,
-  "exit_spot": null,
-  "exit_prices": null,
+  "exit_timestamp_ist": "2027-01-01T15:20:23+05:30",
+  "exit_spot": 25310.65,
+  "exit_prices": {
+    "ce_25600_sell": 16.05,
+    "ce_25700_buy": 7.5,
+    "pe_25000_sell": 19.55,
+    "pe_24900_buy": 10.35
+  },
   "instrument_keys": {
     "pe_24900_buy": "NSE_FO|43986",
     "pe_25000_sell": "NSE_FO|43990",
