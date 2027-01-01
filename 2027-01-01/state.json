@@ -106,8 +106,8 @@
       "sl_hit_at": null
     },
     "bull_put": {
-      "target_hit": false,
-      "target_hit_at": null,
+      "target_hit": true,
+      "target_hit_at": "2027-01-01T10:10:23+05:30",
       "sl_hit": false,
       "sl_hit_at": null
     }
