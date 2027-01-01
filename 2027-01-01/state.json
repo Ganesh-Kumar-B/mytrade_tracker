@@ -51,7 +51,16 @@
         "pe_24900_buy": 22.45
       }
     },
-    "10:30": null
+    "10:30": {
+      "entry_timestamp_ist": "2027-01-01T10:30:53+05:30",
+      "entry_spot": 25276.35,
+      "entry_prices": {
+        "ce_25600_sell": 26.15,
+        "ce_25700_buy": 14.45,
+        "pe_25000_sell": 31.4,
+        "pe_24900_buy": 18.15
+      }
+    }
   },
   "exit_timestamp_ist": null,
   "exit_spot": null,
