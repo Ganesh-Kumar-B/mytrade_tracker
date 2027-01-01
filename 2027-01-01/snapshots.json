@@ -4246,5 +4246,272 @@
         }
       }
     }
+  },
+  {
+    "timestamp_ist": "2027-01-01T12:30:40+05:30",
+    "spot": 25310.85,
+    "t_days": 4.124533,
+    "legs": {
+      "ce_25600_sell": 25.4,
+      "ce_25700_buy": 13.05,
+      "pe_25000_sell": 22.9,
+      "pe_24900_buy": 13.2
+    },
+    "theo_legs": {
+      "ce_25600_sell": 43.78,
+      "ce_25700_buy": 26.38,
+      "pe_25000_sell": 38.18,
+      "pe_24900_buy": 22.26
+    },
+    "strategies": {
+      "iron_condor": {
+        "entry_credit_pts": 26.65,
+        "entry_credit_inr": 1732.25,
+        "gross_mtm": 299.0,
+        "charges": 202.65,
+        "charges_breakdown": {
+          "brokerage": 160.0,
+          "stt": 8.85,
+          "nse_fee": 4.09,
+          "sebi_fee": 0.01,
+          "stamp_duty": 0.17,
+          "gst": 29.54,
+          "total": 202.65
+        },
+        "net_pnl": 96.35,
+        "theo_gross": 149.14,
+        "theo_charges": 210.28,
+        "theo_net_pnl": -61.14,
+        "live_vs_theo_diff": 157.49
+      },
+      "bear_call": {
+        "entry_credit_pts": 7.5,
+        "entry_credit_inr": 487.5,
+        "gross_mtm": -315.25,
+        "charges": 99.01,
+        "charges_breakdown": {
+          "brokerage": 80.0,
+          "stt": 2.83,
+          "nse_fee": 1.45,
+          "sebi_fee": 0.0,
+          "stamp_duty": 0.07,
+          "gst": 14.66,
+          "total": 99.01
+        },
+        "net_pnl": -414.26,
+        "theo_gross": -398.96,
+        "theo_charges": 102.73,
+        "theo_net_pnl": -501.69,
+        "live_vs_theo_diff": 87.43
+      },
+      "bull_put": {
+        "entry_credit_pts": 19.15,
+        "entry_credit_inr": 1244.75,
+        "gross_mtm": 614.25,
+        "charges": 103.64,
+        "charges_breakdown": {
+          "brokerage": 80.0,
+          "stt": 6.02,
+          "nse_fee": 2.63,
+          "sebi_fee": 0.01,
+          "stamp_duty": 0.1,
+          "gst": 14.88,
+          "total": 103.64
+        },
+        "net_pnl": 510.61,
+        "theo_gross": 548.1,
+        "theo_charges": 107.55,
+        "theo_net_pnl": 440.55,
+        "live_vs_theo_diff": 70.06
+      }
+    },
+    "cohorts": {
+      "09:30": {
+        "iron_condor": {
+          "entry_credit_pts": 26.65,
+          "entry_credit_inr": 1732.25,
+          "gross_mtm": 299.0,
+          "charges": 202.65,
+          "charges_breakdown": {
+            "brokerage": 160.0,
+            "stt": 8.85,
+            "nse_fee": 4.09,
+            "sebi_fee": 0.01,
+            "stamp_duty": 0.17,
+            "gst": 29.54,
+            "total": 202.65
+          },
+          "net_pnl": 96.35,
+          "theo_gross": 149.14,
+          "theo_charges": 210.28,
+          "theo_net_pnl": -61.14,
+          "live_vs_theo_diff": 157.49
+        },
+        "bear_call": {
+          "entry_credit_pts": 7.5,
+          "entry_credit_inr": 487.5,
+          "gross_mtm": -315.25,
+          "charges": 99.01,
+          "charges_breakdown": {
+            "brokerage": 80.0,
+            "stt": 2.83,
+            "nse_fee": 1.45,
+            "sebi_fee": 0.0,
+            "stamp_duty": 0.07,
+            "gst": 14.66,
+            "total": 99.01
+          },
+          "net_pnl": -414.26,
+          "theo_gross": -398.96,
+          "theo_charges": 102.73,
+          "theo_net_pnl": -501.69,
+          "live_vs_theo_diff": 87.43
+        },
+        "bull_put": {
+          "entry_credit_pts": 19.15,
+          "entry_credit_inr": 1244.75,
+          "gross_mtm": 614.25,
+          "charges": 103.64,
+          "charges_breakdown": {
+            "brokerage": 80.0,
+            "stt": 6.02,
+            "nse_fee": 2.63,
+            "sebi_fee": 0.01,
+            "stamp_duty": 0.1,
+            "gst": 14.88,
+            "total": 103.64
+          },
+          "net_pnl": 510.61,
+          "theo_gross": 548.1,
+          "theo_charges": 107.55,
+          "theo_net_pnl": 440.55,
+          "live_vs_theo_diff": 70.06
+        }
+      },
+      "10:00": {
+        "iron_condor": {
+          "entry_credit_pts": 25.05,
+          "entry_credit_inr": 1628.25,
+          "gross_mtm": 195.0,
+          "charges": 201.67,
+          "charges_breakdown": {
+            "brokerage": 160.0,
+            "stt": 8.2,
+            "nse_fee": 3.82,
+            "sebi_fee": 0.01,
+            "stamp_duty": 0.16,
+            "gst": 29.49,
+            "total": 201.67
+          },
+          "net_pnl": -6.67,
+          "theo_gross": 84.37,
+          "theo_charges": 209.67,
+          "theo_net_pnl": -125.3,
+          "live_vs_theo_diff": 118.63
+        },
+        "bear_call": {
+          "entry_credit_pts": 9.1,
+          "entry_credit_inr": 591.5,
+          "gross_mtm": -211.25,
+          "charges": 99.5,
+          "charges_breakdown": {
+            "brokerage": 80.0,
+            "stt": 3.17,
+            "nse_fee": 1.58,
+            "sebi_fee": 0.0,
+            "stamp_duty": 0.07,
+            "gst": 14.68,
+            "total": 99.5
+          },
+          "net_pnl": -310.75,
+          "theo_gross": -290.01,
+          "theo_charges": 103.39,
+          "theo_net_pnl": -393.4,
+          "live_vs_theo_diff": 82.65
+        },
+        "bull_put": {
+          "entry_credit_pts": 15.95,
+          "entry_credit_inr": 1036.75,
+          "gross_mtm": 406.25,
+          "charges": 102.17,
+          "charges_breakdown": {
+            "brokerage": 80.0,
+            "stt": 5.03,
+            "nse_fee": 2.24,
+            "sebi_fee": 0.01,
+            "stamp_duty": 0.09,
+            "gst": 14.8,
+            "total": 102.17
+          },
+          "net_pnl": 304.08,
+          "theo_gross": 374.37,
+          "theo_charges": 106.28,
+          "theo_net_pnl": 268.09,
+          "live_vs_theo_diff": 35.99
+        }
+      },
+      "10:30": {
+        "iron_condor": {
+          "entry_credit_pts": 24.95,
+          "entry_credit_inr": 1621.75,
+          "gross_mtm": 188.5,
+          "charges": 201.63,
+          "charges_breakdown": {
+            "brokerage": 160.0,
+            "stt": 8.17,
+            "nse_fee": 3.8,
+            "sebi_fee": 0.01,
+            "stamp_duty": 0.16,
+            "gst": 29.49,
+            "total": 201.63
+          },
+          "net_pnl": -13.13,
+          "theo_gross": 36.47,
+          "theo_charges": 209.24,
+          "theo_net_pnl": -172.77,
+          "live_vs_theo_diff": 159.64
+        },
+        "bear_call": {
+          "entry_credit_pts": 11.7,
+          "entry_credit_inr": 760.5,
+          "gross_mtm": -42.25,
+          "charges": 100.46,
+          "charges_breakdown": {
+            "brokerage": 80.0,
+            "stt": 3.82,
+            "nse_fee": 1.83,
+            "sebi_fee": 0.01,
+            "stamp_duty": 0.08,
+            "gst": 14.73,
+            "total": 100.46
+          },
+          "net_pnl": -142.71,
+          "theo_gross": -136.82,
+          "theo_charges": 104.36,
+          "theo_net_pnl": -241.18,
+          "live_vs_theo_diff": 98.47
+        },
+        "bull_put": {
+          "entry_credit_pts": 13.25,
+          "entry_credit_inr": 861.25,
+          "gross_mtm": 230.75,
+          "charges": 101.17,
+          "charges_breakdown": {
+            "brokerage": 80.0,
+            "stt": 4.35,
+            "nse_fee": 1.98,
+            "sebi_fee": 0.01,
+            "stamp_duty": 0.08,
+            "gst": 14.76,
+            "total": 101.17
+          },
+          "net_pnl": 129.58,
+          "theo_gross": 173.29,
+          "theo_charges": 104.89,
+          "theo_net_pnl": 68.4,
+          "live_vs_theo_diff": 61.18
+        }
+      }
+    }
   }
 ]
