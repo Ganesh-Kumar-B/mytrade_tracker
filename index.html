@@ -1124,8 +1124,9 @@
         }
 
         const inferredStatus =
-          s.status ||
-          (/EXPIRED/i.test(latestNote) ? "ended" : exp.status);
+          exp.status === "ended"
+            ? "ended"
+            : (s.status || (/EXPIRED/i.test(latestNote) ? "ended" : exp.status));
 
         return {
           ...s,
@@ -1804,7 +1805,9 @@
               rows,
               meta: tradeState ? {
                 live_status: tradeState.status || null,
-                status: tradeState.status === "CLOSED" ? "ended" : exp.status,
+                status: tradeState.status === "CLOSED"
+                  ? "ended"
+                  : (tradeState.status === "OPEN" || tradeState.status === "PENDING" ? "active" : exp.status),
                 preview_spot: tradeState.preview_spot ?? null,
               } : {},
             };
