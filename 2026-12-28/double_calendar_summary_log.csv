@@ -101,3 +101,4 @@ timestamp_ist,spot,double_calendar_dec29_jan05_gross,double_calendar_dec29_jan05
 2027-01-01T13:10:39+05:30,25310.55,,,EXPIRED (2026-12-29),1121.25,1018.25,IN TENT,double_calendar_jan05_jan12 (+1018.25)
 2027-01-01T13:20:24+05:30,25332.65,,,EXPIRED (2026-12-29),1329.25,1226.25,IN TENT,double_calendar_jan05_jan12 (+1226.25)
 2027-01-01T13:30:35+05:30,25321.45,,,EXPIRED (2026-12-29),1254.50,1151.50,IN TENT,double_calendar_jan05_jan12 (+1151.50)
+2027-01-01T13:40:25+05:30,25284.00,,,EXPIRED (2026-12-29),903.50,800.50,IN TENT,double_calendar_jan05_jan12 (+800.50)
